@@ -1,0 +1,26 @@
+'use strict';
+// AUTO-GENERADO por scripts/generate-models.js — NO EDITAR A MANO (tabla: external_worker_permits)
+module.exports = (sequelize, DataTypes) => sequelize.define('ExternalWorkerPermit', {
+    id: { type: DataTypes.UUID, primaryKey: true, defaultValue: DataTypes.UUIDV4, allowNull: true, field: 'id' },
+    complexId: { type: DataTypes.UUID, allowNull: false, field: 'complex_id' },
+    unitId: { type: DataTypes.UUID, allowNull: true, field: 'unit_id' },
+    visitorId: { type: DataTypes.UUID, allowNull: false, field: 'visitor_id' },
+    requestedByPersonId: { type: DataTypes.UUID, allowNull: true, field: 'requested_by_person_id' },
+    documentId: { type: DataTypes.UUID, allowNull: true, field: 'document_id' },
+    companyName: { type: DataTypes.STRING(150), allowNull: true, field: 'company_name' },
+    workDescription: { type: DataTypes.TEXT, allowNull: false, field: 'work_description' },
+    toolsDeclared: { type: DataTypes.TEXT, allowNull: true, field: 'tools_declared' },
+    startDate: { type: DataTypes.DATEONLY, allowNull: false, field: 'start_date' },
+    endDate: { type: DataTypes.DATEONLY, allowNull: false, field: 'end_date' },
+    allowedFrom: { type: DataTypes.TIME, allowNull: true, field: 'allowed_from' },
+    allowedUntil: { type: DataTypes.TIME, allowNull: true, field: 'allowed_until' },
+    arlProvider: { type: DataTypes.STRING(100), allowNull: true, field: 'arl_provider' },
+    arlValidUntil: { type: DataTypes.DATEONLY, allowNull: true, field: 'arl_valid_until' },
+    socialSecurityValidUntil: { type: DataTypes.DATEONLY, allowNull: true, field: 'social_security_valid_until' },
+    status: { type: DataTypes.ENUM('pending', 'approved', 'rejected', 'active', 'expired', 'revoked', 'completed'), allowNull: true, field: 'status' },
+    approvedBy: { type: DataTypes.UUID, allowNull: true, field: 'approved_by' },
+    approvedAt: { type: DataTypes.DATE, allowNull: true, field: 'approved_at' },
+    rejectionReason: { type: DataTypes.TEXT, allowNull: true, field: 'rejection_reason' },
+    createdBy: { type: DataTypes.UUID, allowNull: true, field: 'created_by' },
+    updatedBy: { type: DataTypes.UUID, allowNull: true, field: 'updated_by' },
+}, { tableName: 'external_worker_permits', underscored: true, timestamps: true, createdAt: 'createdAt', updatedAt: 'updatedAt', paranoid: true, deletedAt: 'deletedAt' });

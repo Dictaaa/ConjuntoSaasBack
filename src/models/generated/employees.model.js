@@ -1,0 +1,28 @@
+'use strict';
+// AUTO-GENERADO por scripts/generate-models.js — NO EDITAR A MANO (tabla: employees)
+module.exports = (sequelize, DataTypes) => sequelize.define('Employee', {
+    id: { type: DataTypes.UUID, primaryKey: true, defaultValue: DataTypes.UUIDV4, allowNull: true, field: 'id' },
+    complexId: { type: DataTypes.UUID, allowNull: false, field: 'complex_id' },
+    personId: { type: DataTypes.UUID, allowNull: false, field: 'person_id' },
+    userId: { type: DataTypes.UUID, allowNull: true, field: 'user_id' },
+    positionId: { type: DataTypes.UUID, allowNull: true, field: 'position_id' },
+    supervisorEmployeeId: { type: DataTypes.UUID, allowNull: true, field: 'supervisor_employee_id' },
+    providerId: { type: DataTypes.UUID, allowNull: true, field: 'provider_id' },
+    employeeCode: { type: DataTypes.STRING(30), allowNull: false, field: 'employee_code' },
+    employmentOrigin: { type: DataTypes.ENUM('direct', 'outsourced'), allowNull: true, field: 'employment_origin' },
+    employmentStatus: { type: DataTypes.ENUM('active', 'on_vacation', 'on_leave', 'suspended', 'terminated'), allowNull: true, field: 'employment_status' },
+    hireDate: { type: DataTypes.DATEONLY, allowNull: true, field: 'hire_date' },
+    terminationDate: { type: DataTypes.DATEONLY, allowNull: true, field: 'termination_date' },
+    terminationReason: { type: DataTypes.TEXT, allowNull: true, field: 'termination_reason' },
+    epsName: { type: DataTypes.STRING(100), allowNull: true, field: 'eps_name' },
+    pensionFund: { type: DataTypes.STRING(100), allowNull: true, field: 'pension_fund' },
+    arlName: { type: DataTypes.STRING(100), allowNull: true, field: 'arl_name' },
+    severanceFund: { type: DataTypes.STRING(100), allowNull: true, field: 'severance_fund' },
+    compensationFund: { type: DataTypes.STRING(100), allowNull: true, field: 'compensation_fund' },
+    bankName: { type: DataTypes.STRING(100), allowNull: true, field: 'bank_name' },
+    bankAccountType: { type: DataTypes.ENUM('savings', 'checking', 'cash', 'other'), allowNull: true, field: 'bank_account_type' },
+    bankAccountNumber: { type: DataTypes.STRING(40), allowNull: true, field: 'bank_account_number' },
+    notes: { type: DataTypes.TEXT, allowNull: true, field: 'notes' },
+    createdBy: { type: DataTypes.UUID, allowNull: true, field: 'created_by' },
+    updatedBy: { type: DataTypes.UUID, allowNull: true, field: 'updated_by' },
+}, { tableName: 'employees', underscored: true, timestamps: true, createdAt: 'createdAt', updatedAt: 'updatedAt', paranoid: true, deletedAt: 'deletedAt' });

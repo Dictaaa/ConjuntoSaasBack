@@ -1,0 +1,28 @@
+'use strict';
+// AUTO-GENERADO por scripts/generate-models.js — NO EDITAR A MANO (tabla: payments)
+module.exports = (sequelize, DataTypes) => sequelize.define('Payment', {
+    id: { type: DataTypes.UUID, primaryKey: true, defaultValue: DataTypes.UUIDV4, allowNull: true, field: 'id' },
+    complexId: { type: DataTypes.UUID, allowNull: false, field: 'complex_id' },
+    receiptNumber: { type: DataTypes.STRING(30), allowNull: false, field: 'receipt_number' },
+    unitId: { type: DataTypes.UUID, allowNull: false, field: 'unit_id' },
+    personId: { type: DataTypes.UUID, allowNull: true, field: 'person_id' },
+    bankAccountId: { type: DataTypes.UUID, allowNull: true, field: 'bank_account_id' },
+    journalEntryId: { type: DataTypes.UUID, allowNull: true, field: 'journal_entry_id' },
+    paymentDate: { type: DataTypes.DATEONLY, allowNull: true, field: 'payment_date' },
+    amount: { type: DataTypes.DECIMAL(16, 2), allowNull: false, field: 'amount' },
+    paymentMethod: { type: DataTypes.ENUM('cash', 'bank_transfer', 'bank_deposit', 'check', 'debit_card', 'credit_card', 'pse', 'nequi', 'daviplata', 'online_gateway', 'credit_balance', 'other'), allowNull: true, field: 'payment_method' },
+    status: { type: DataTypes.ENUM('pending', 'confirmed', 'rejected', 'reversed'), allowNull: true, field: 'status' },
+    reference: { type: DataTypes.STRING(100), allowNull: true, field: 'reference' },
+    gatewayTransactionId: { type: DataTypes.UUID, allowNull: true, field: 'gateway_transaction_id' },
+    receivedBy: { type: DataTypes.UUID, allowNull: true, field: 'received_by' },
+    confirmedAt: { type: DataTypes.DATE, allowNull: true, field: 'confirmed_at' },
+    confirmedBy: { type: DataTypes.UUID, allowNull: true, field: 'confirmed_by' },
+    rejectedReason: { type: DataTypes.TEXT, allowNull: true, field: 'rejected_reason' },
+    reversedAt: { type: DataTypes.DATE, allowNull: true, field: 'reversed_at' },
+    reversedBy: { type: DataTypes.UUID, allowNull: true, field: 'reversed_by' },
+    reversalReason: { type: DataTypes.TEXT, allowNull: true, field: 'reversal_reason' },
+    proofFileId: { type: DataTypes.UUID, allowNull: true, field: 'proof_file_id' },
+    notes: { type: DataTypes.TEXT, allowNull: true, field: 'notes' },
+    createdBy: { type: DataTypes.UUID, allowNull: true, field: 'created_by' },
+    updatedBy: { type: DataTypes.UUID, allowNull: true, field: 'updated_by' },
+}, { tableName: 'payments', underscored: true, timestamps: true, createdAt: 'createdAt', updatedAt: 'updatedAt', paranoid: true, deletedAt: 'deletedAt' });

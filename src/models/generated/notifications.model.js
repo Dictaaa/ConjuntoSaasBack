@@ -1,0 +1,28 @@
+'use strict';
+// AUTO-GENERADO por scripts/generate-models.js — NO EDITAR A MANO (tabla: notifications)
+module.exports = (sequelize, DataTypes) => sequelize.define('Notification', {
+    id: { type: DataTypes.UUID, primaryKey: true, defaultValue: DataTypes.UUIDV4, allowNull: true, field: 'id' },
+    complexId: { type: DataTypes.UUID, allowNull: false, field: 'complex_id' },
+    userId: { type: DataTypes.UUID, allowNull: true, field: 'user_id' },
+    personId: { type: DataTypes.UUID, allowNull: true, field: 'person_id' },
+    templateId: { type: DataTypes.UUID, allowNull: true, field: 'template_id' },
+    notificationType: { type: DataTypes.ENUM('announcement', 'emergency', 'maintenance', 'payment_reminder', 'reservation', 'visitor', 'package', 'pqrs', 'expiration', 'assembly', 'system', 'other'), allowNull: true, field: 'notification_type' },
+    channel: { type: DataTypes.ENUM('in_app', 'email', 'whatsapp', 'push', 'sms'), allowNull: true, field: 'channel' },
+    title: { type: DataTypes.STRING(255), allowNull: false, field: 'title' },
+    body: { type: DataTypes.TEXT, allowNull: true, field: 'body' },
+    data: { type: DataTypes.JSONB, allowNull: true, field: 'data' },
+    entityType: { type: DataTypes.STRING(60), allowNull: true, field: 'entity_type' },
+    entityId: { type: DataTypes.UUID, allowNull: true, field: 'entity_id' },
+    status: { type: DataTypes.ENUM('pending', 'queued', 'sent', 'delivered', 'read', 'failed', 'cancelled'), allowNull: true, field: 'status' },
+    scheduledAt: { type: DataTypes.DATE, allowNull: true, field: 'scheduled_at' },
+    sentAt: { type: DataTypes.DATE, allowNull: true, field: 'sent_at' },
+    deliveredAt: { type: DataTypes.DATE, allowNull: true, field: 'delivered_at' },
+    readAt: { type: DataTypes.DATE, allowNull: true, field: 'read_at' },
+    failedAt: { type: DataTypes.DATE, allowNull: true, field: 'failed_at' },
+    errorMessage: { type: DataTypes.TEXT, allowNull: true, field: 'error_message' },
+    attempts: { type: DataTypes.SMALLINT, allowNull: true, field: 'attempts' },
+    providerMessageId: { type: DataTypes.STRING(150), allowNull: true, field: 'provider_message_id' },
+    dedupeKey: { type: DataTypes.STRING(150), allowNull: true, field: 'dedupe_key' },
+    createdBy: { type: DataTypes.UUID, allowNull: true, field: 'created_by' },
+    updatedBy: { type: DataTypes.UUID, allowNull: true, field: 'updated_by' },
+}, { tableName: 'notifications', underscored: true, timestamps: true, createdAt: 'createdAt', updatedAt: 'updatedAt', paranoid: true, deletedAt: 'deletedAt' });

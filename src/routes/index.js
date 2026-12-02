@@ -1,0 +1,65 @@
+'use strict';
+const express = require('express');
+const authenticate = require('../middlewares/authenticate');
+const tenant = require('../middlewares/tenant');
+
+const api = express.Router();
+
+// Públicas / de cuenta
+api.use('/auth', require('../modules/auth/auth.routes'));
+
+// Todo lo demás es de un conjunto: JWT + X-Complex-Id + membresía + RLS
+const scoped = express.Router();
+scoped.use(authenticate, tenant);
+scoped.use('/units', require('../modules/properties/units.routes'));
+scoped.use('/buildings', require('../modules/properties/buildings.routes'));
+scoped.use('/persons', require('../modules/people/persons.routes'));
+scoped.use('/invoices', require('../modules/finance/invoices.routes'));
+scoped.use('/payments', require('../modules/finance/payments.routes'));
+scoped.use('/finance', require('../modules/finance/statements.routes'));
+scoped.use('/fee-concepts', require('../modules/finance/feeConcepts.routes'));
+scoped.use('/fee-schedules', require('../modules/finance/feeSchedules.routes'));
+scoped.use('/billing-settings', require('../modules/finance/billingSettings.routes'));
+scoped.use('/usury-rates', require('../modules/finance/usuryRates.routes'));
+scoped.use('/interest', require('../modules/finance/interest.routes'));
+scoped.use('/access-points', require('../modules/access/accessPoints.routes'));
+scoped.use('/visitors', require('../modules/access/visitors.routes'));
+scoped.use('/visits', require('../modules/access/visits.routes'));
+scoped.use('/access-events', require('../modules/access/accessEvents.routes'));
+scoped.use('/access-alerts', require('../modules/access/accessAlerts.routes'));
+scoped.use('/common-areas', require('../modules/commonAreas/commonAreas.routes'));
+scoped.use('/reservations', require('../modules/commonAreas/reservations.routes'));
+scoped.use('/announcements', require('../modules/communications/announcements.routes'));
+scoped.use('/notifications', require('../modules/communications/notifications.routes'));
+scoped.use('/notification-templates', require('../modules/communications/templates.routes'));
+scoped.use('/pqrs/categories', require('../modules/pqrs/pqrsCategories.routes'));   // antes de /pqrs para que no lo capture /:id
+scoped.use('/pqrs', require('../modules/pqrs/pqrs.routes'));
+scoped.use('/surveys', require('../modules/pqrs/surveys.routes'));
+scoped.use('/providers', require('../modules/providers/providers.routes'));
+scoped.use('/job-positions', require('../modules/hr/jobPositions.routes'));
+scoped.use('/employees', require('../modules/hr/employeeProfile.routes'));   // antes del CRUD: /me, /:id/profile, /:id/terminate...
+scoped.use('/employees', require('../modules/hr/employees.routes'));
+scoped.use('/employment-contracts', require('../modules/hr/contracts.routes'));
+scoped.use('/work-shifts', require('../modules/hr/workShifts.routes'));
+scoped.use('/employee-shifts', require('../modules/hr/shifts.routes'));
+scoped.use('/attendance', require('../modules/hr/attendance.routes'));
+scoped.use('/leave-requests', require('../modules/hr/leaves.routes'));
+scoped.use('/overtime', require('../modules/hr/overtime.routes'));
+scoped.use('/employee-tasks', require('../modules/hr/employeeTasks.routes'));
+scoped.use('/employee-novelties', require('../modules/hr/novelties.routes'));
+scoped.use('/payroll-periods', require('../modules/hr/payroll.routes').periods);
+scoped.use('/payslips', require('../modules/hr/payroll.routes').slips);
+scoped.use('/hr', require('../modules/hr/hrStats.routes'));
+scoped.use('/maintenance-categories', require('../modules/maintenance/categories.routes'));
+scoped.use('/assets', require('../modules/maintenance/assets.routes'));
+scoped.use('/maintenance-plans', require('../modules/maintenance/plans.routes'));
+scoped.use('/maintenance-requests', require('../modules/maintenance/requests.routes'));
+scoped.use('/work-orders', require('../modules/maintenance/workOrders.routes'));
+scoped.use('/maintenance', require('../modules/maintenance/stats.routes'));
+scoped.use('/governing-body', require('../modules/assemblies/governingBody.routes'));
+scoped.use('/assembly-decisions', require('../modules/assemblies/decisions.routes'));
+scoped.use('/votings', require('../modules/assemblies/votings.routes'));
+scoped.use('/assemblies', require('../modules/assemblies/assemblies.routes'));   // /maintenance/stats y /maintenance/alerts
+api.use('/', scoped);
+
+module.exports = api;

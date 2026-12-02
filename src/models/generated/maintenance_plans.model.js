@@ -1,0 +1,25 @@
+'use strict';
+// AUTO-GENERADO por scripts/generate-models.js — NO EDITAR A MANO (tabla: maintenance_plans)
+module.exports = (sequelize, DataTypes) => sequelize.define('MaintenancePlan', {
+    id: { type: DataTypes.UUID, primaryKey: true, defaultValue: DataTypes.UUIDV4, allowNull: true, field: 'id' },
+    complexId: { type: DataTypes.UUID, allowNull: false, field: 'complex_id' },
+    assetId: { type: DataTypes.UUID, allowNull: true, field: 'asset_id' },
+    categoryId: { type: DataTypes.UUID, allowNull: true, field: 'category_id' },
+    assignedProviderId: { type: DataTypes.UUID, allowNull: true, field: 'assigned_provider_id' },
+    assignedEmployeeId: { type: DataTypes.UUID, allowNull: true, field: 'assigned_employee_id' },
+    title: { type: DataTypes.STRING(200), allowNull: false, field: 'title' },
+    description: { type: DataTypes.TEXT, allowNull: true, field: 'description' },
+    intervalValue: { type: DataTypes.INTEGER, allowNull: false, field: 'interval_value' },
+    intervalUnit: { type: DataTypes.ENUM('day', 'week', 'month', 'year'), allowNull: true, field: 'interval_unit' },
+    startDate: { type: DataTypes.DATEONLY, allowNull: true, field: 'start_date' },
+    lastDoneDate: { type: DataTypes.DATEONLY, allowNull: true, field: 'last_done_date' },
+    nextDueDate: { type: DataTypes.DATEONLY, allowNull: true, field: 'next_due_date' },
+    advanceNoticeDays: { type: DataTypes.SMALLINT, allowNull: true, field: 'advance_notice_days' },
+    estimatedCost: { type: DataTypes.DECIMAL(14, 2), allowNull: true, field: 'estimated_cost' },
+    estimatedDurationMinutes: { type: DataTypes.INTEGER, allowNull: true, field: 'estimated_duration_minutes' },
+    priority: { type: DataTypes.ENUM('low', 'medium', 'high', 'urgent', 'emergency'), allowNull: true, field: 'priority' },
+    checklist: { type: DataTypes.JSONB, allowNull: true, field: 'checklist' },
+    isActive: { type: DataTypes.BOOLEAN, allowNull: true, field: 'is_active' },
+    createdBy: { type: DataTypes.UUID, allowNull: true, field: 'created_by' },
+    updatedBy: { type: DataTypes.UUID, allowNull: true, field: 'updated_by' },
+}, { tableName: 'maintenance_plans', underscored: true, timestamps: true, createdAt: 'createdAt', updatedAt: 'updatedAt', paranoid: true, deletedAt: 'deletedAt' });

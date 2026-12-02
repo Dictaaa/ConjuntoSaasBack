@@ -1,0 +1,25 @@
+'use strict';
+// AUTO-GENERADO por scripts/generate-models.js — NO EDITAR A MANO (tabla: access_events, PK compuesta)
+module.exports = (sequelize, DataTypes) => sequelize.define('AccessEvent', {
+    id: { type: DataTypes.UUID, primaryKey: true, defaultValue: DataTypes.UUIDV4, allowNull: true, field: 'id' },
+    complexId: { type: DataTypes.UUID, allowNull: false, field: 'complex_id' },
+    occurredAt: { type: DataTypes.DATE, primaryKey: true, defaultValue: DataTypes.NOW, allowNull: true, field: 'occurred_at' },
+    accessPointId: { type: DataTypes.UUID, allowNull: true, field: 'access_point_id' },
+    direction: { type: DataTypes.ENUM('in', 'out'), allowNull: false, field: 'direction' },
+    method: { type: DataTypes.ENUM('qr', 'rfid', 'biometric', 'facial', 'plate_recognition', 'manual', 'remote', 'pin'), allowNull: true, field: 'method' },
+    result: { type: DataTypes.ENUM('granted', 'denied'), allowNull: true, field: 'result' },
+    subjectType: { type: DataTypes.ENUM('resident', 'visitor', 'employee', 'provider', 'vehicle', 'other'), allowNull: false, field: 'subject_type' },
+    personId: { type: DataTypes.UUID, allowNull: true, field: 'person_id' },
+    visitorId: { type: DataTypes.UUID, allowNull: true, field: 'visitor_id' },
+    visitId: { type: DataTypes.UUID, allowNull: true, field: 'visit_id' },
+    employeeId: { type: DataTypes.UUID, allowNull: true, field: 'employee_id' },
+    vehicleId: { type: DataTypes.UUID, allowNull: true, field: 'vehicle_id' },
+    unitId: { type: DataTypes.UUID, allowNull: true, field: 'unit_id' },
+    plate: { type: DataTypes.STRING(15), allowNull: true, field: 'plate' },
+    deviceId: { type: DataTypes.STRING(60), allowNull: true, field: 'device_id' },
+    confidence: { type: DataTypes.DECIMAL(5, 2), allowNull: true, field: 'confidence' },
+    snapshotFileId: { type: DataTypes.UUID, allowNull: true, field: 'snapshot_file_id' },
+    registeredBy: { type: DataTypes.UUID, allowNull: true, field: 'registered_by' },
+    denialReason: { type: DataTypes.STRING(255), allowNull: true, field: 'denial_reason' },
+    notes: { type: DataTypes.TEXT, allowNull: true, field: 'notes' },
+}, { tableName: 'access_events', underscored: true, timestamps: true, createdAt: 'createdAt', updatedAt: false });

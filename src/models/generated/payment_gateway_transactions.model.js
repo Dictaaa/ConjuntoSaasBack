@@ -1,0 +1,26 @@
+'use strict';
+// AUTO-GENERADO por scripts/generate-models.js — NO EDITAR A MANO (tabla: payment_gateway_transactions)
+module.exports = (sequelize, DataTypes) => sequelize.define('PaymentGatewayTransaction', {
+    id: { type: DataTypes.UUID, primaryKey: true, defaultValue: DataTypes.UUIDV4, allowNull: true, field: 'id' },
+    complexId: { type: DataTypes.UUID, allowNull: false, field: 'complex_id' },
+    configId: { type: DataTypes.UUID, allowNull: true, field: 'config_id' },
+    provider: { type: DataTypes.ENUM('wompi', 'payu', 'epayco', 'mercadopago', 'placetopay', 'stripe', 'other'), allowNull: false, field: 'provider' },
+    reference: { type: DataTypes.STRING(100), allowNull: false, field: 'reference' },
+    externalId: { type: DataTypes.STRING(120), allowNull: true, field: 'external_id' },
+    unitId: { type: DataTypes.UUID, allowNull: true, field: 'unit_id' },
+    personId: { type: DataTypes.UUID, allowNull: true, field: 'person_id' },
+    paymentId: { type: DataTypes.UUID, allowNull: true, field: 'payment_id' },
+    amount: { type: DataTypes.DECIMAL(16, 2), allowNull: false, field: 'amount' },
+    currency: { type: DataTypes.CHAR(3), allowNull: true, field: 'currency' },
+    status: { type: DataTypes.ENUM('created', 'pending', 'approved', 'declined', 'error', 'voided', 'expired'), allowNull: true, field: 'status' },
+    paymentMethodDetail: { type: DataTypes.STRING(60), allowNull: true, field: 'payment_method_detail' },
+    payerEmail: { type: DataTypes.CITEXT, allowNull: true, field: 'payer_email' },
+    redirectUrl: { type: DataTypes.TEXT, allowNull: true, field: 'redirect_url' },
+    requestPayload: { type: DataTypes.JSONB, allowNull: true, field: 'request_payload' },
+    responsePayload: { type: DataTypes.JSONB, allowNull: true, field: 'response_payload' },
+    errorMessage: { type: DataTypes.TEXT, allowNull: true, field: 'error_message' },
+    approvedAt: { type: DataTypes.DATE, allowNull: true, field: 'approved_at' },
+    expiresAt: { type: DataTypes.DATE, allowNull: true, field: 'expires_at' },
+    createdBy: { type: DataTypes.UUID, allowNull: true, field: 'created_by' },
+    updatedBy: { type: DataTypes.UUID, allowNull: true, field: 'updated_by' },
+}, { tableName: 'payment_gateway_transactions', underscored: true, timestamps: true, createdAt: 'createdAt', updatedAt: 'updatedAt', paranoid: true, deletedAt: 'deletedAt' });

@@ -1,0 +1,27 @@
+'use strict';
+// AUTO-GENERADO por scripts/generate-models.js — NO EDITAR A MANO (tabla: persons)
+module.exports = (sequelize, DataTypes) => sequelize.define('Person', {
+    id: { type: DataTypes.UUID, primaryKey: true, defaultValue: DataTypes.UUIDV4, allowNull: true, field: 'id' },
+    complexId: { type: DataTypes.UUID, allowNull: false, field: 'complex_id' },
+    userId: { type: DataTypes.UUID, allowNull: true, field: 'user_id' },
+    personKind: { type: DataTypes.ENUM('natural', 'legal'), allowNull: true, field: 'person_kind' },
+    documentType: { type: DataTypes.ENUM('CC', 'CE', 'NIT', 'PA', 'TI', 'RC', 'PEP', 'PPT', 'NUIP', 'OTHER'), allowNull: true, field: 'document_type' },
+    documentNumber: { type: DataTypes.STRING(30), allowNull: false, field: 'document_number' },
+    firstName: { type: DataTypes.STRING(100), allowNull: true, field: 'first_name' },
+    lastName: { type: DataTypes.STRING(100), allowNull: true, field: 'last_name' },
+    legalName: { type: DataTypes.STRING(200), allowNull: true, field: 'legal_name' },
+    fullName: { type: DataTypes.STRING(260), allowNull: true, field: 'full_name', set() { /* columna generada por PostgreSQL: solo lectura */ } },
+    birthDate: { type: DataTypes.DATEONLY, allowNull: true, field: 'birth_date' },
+    nationality: { type: DataTypes.STRING(60), allowNull: true, field: 'nationality' },
+    email: { type: DataTypes.CITEXT, allowNull: true, field: 'email' },
+    phone: { type: DataTypes.STRING(30), allowNull: true, field: 'phone' },
+    mobile: { type: DataTypes.STRING(30), allowNull: true, field: 'mobile' },
+    whatsapp: { type: DataTypes.STRING(30), allowNull: true, field: 'whatsapp' },
+    photoUrl: { type: DataTypes.TEXT, allowNull: true, field: 'photo_url' },
+    occupation: { type: DataTypes.STRING(120), allowNull: true, field: 'occupation' },
+    correspondenceAddress: { type: DataTypes.TEXT, allowNull: true, field: 'correspondence_address' },
+    notes: { type: DataTypes.TEXT, allowNull: true, field: 'notes' },
+    isActive: { type: DataTypes.BOOLEAN, allowNull: true, field: 'is_active' },
+    createdBy: { type: DataTypes.UUID, allowNull: true, field: 'created_by' },
+    updatedBy: { type: DataTypes.UUID, allowNull: true, field: 'updated_by' },
+}, { tableName: 'persons', underscored: true, timestamps: true, createdAt: 'createdAt', updatedAt: 'updatedAt', paranoid: true, deletedAt: 'deletedAt' });

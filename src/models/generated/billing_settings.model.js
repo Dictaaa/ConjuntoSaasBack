@@ -1,0 +1,26 @@
+'use strict';
+// AUTO-GENERADO por scripts/generate-models.js — NO EDITAR A MANO (tabla: billing_settings)
+module.exports = (sequelize, DataTypes) => sequelize.define('BillingSetting', {
+    id: { type: DataTypes.UUID, primaryKey: true, defaultValue: DataTypes.UUIDV4, allowNull: true, field: 'id' },
+    complexId: { type: DataTypes.UUID, allowNull: false, field: 'complex_id' },
+    billingDay: { type: DataTypes.SMALLINT, allowNull: true, field: 'billing_day' },
+    dueDay: { type: DataTypes.SMALLINT, allowNull: true, field: 'due_day' },
+    graceDays: { type: DataTypes.SMALLINT, allowNull: true, field: 'grace_days' },
+    interestEnabled: { type: DataTypes.BOOLEAN, allowNull: true, field: 'interest_enabled' },
+    interestRateType: { type: DataTypes.STRING(20), allowNull: true, field: 'interest_rate_type' },
+    interestRate: { type: DataTypes.DECIMAL(8, 4), allowNull: true, field: 'interest_rate' },
+    interestCompounded: { type: DataTypes.BOOLEAN, allowNull: true, field: 'interest_compounded' },
+    earlyPaymentDiscountPct: { type: DataTypes.DECIMAL(5, 2), allowNull: true, field: 'early_payment_discount_pct' },
+    earlyPaymentDays: { type: DataTypes.SMALLINT, allowNull: true, field: 'early_payment_days' },
+    allowPartialPayments: { type: DataTypes.BOOLEAN, allowNull: true, field: 'allow_partial_payments' },
+    autoGenerateInvoices: { type: DataTypes.BOOLEAN, allowNull: true, field: 'auto_generate_invoices' },
+    autoSendInvoices: { type: DataTypes.BOOLEAN, allowNull: true, field: 'auto_send_invoices' },
+    reminderDaysBeforeDue: { type: DataTypes.ARRAY(DataTypes.SMALLINT), allowNull: true, field: 'reminder_days_before_due' },
+    invoicePrefix: { type: DataTypes.STRING(10), allowNull: true, field: 'invoice_prefix' },
+    receiptPrefix: { type: DataTypes.STRING(10), allowNull: true, field: 'receipt_prefix' },
+    defaultBankAccountId: { type: DataTypes.UUID, allowNull: true, field: 'default_bank_account_id' },
+    paymentInstructions: { type: DataTypes.TEXT, allowNull: true, field: 'payment_instructions' },
+    invoiceFooter: { type: DataTypes.TEXT, allowNull: true, field: 'invoice_footer' },
+    createdBy: { type: DataTypes.UUID, allowNull: true, field: 'created_by' },
+    updatedBy: { type: DataTypes.UUID, allowNull: true, field: 'updated_by' },
+}, { tableName: 'billing_settings', underscored: true, timestamps: true, createdAt: 'createdAt', updatedAt: 'updatedAt', paranoid: true, deletedAt: 'deletedAt' });

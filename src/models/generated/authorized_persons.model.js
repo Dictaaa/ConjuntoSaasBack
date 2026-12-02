@@ -1,0 +1,25 @@
+'use strict';
+// AUTO-GENERADO por scripts/generate-models.js — NO EDITAR A MANO (tabla: authorized_persons)
+module.exports = (sequelize, DataTypes) => sequelize.define('AuthorizedPerson', {
+    id: { type: DataTypes.UUID, primaryKey: true, defaultValue: DataTypes.UUIDV4, allowNull: true, field: 'id' },
+    complexId: { type: DataTypes.UUID, allowNull: false, field: 'complex_id' },
+    unitId: { type: DataTypes.UUID, allowNull: false, field: 'unit_id' },
+    authorizedByPersonId: { type: DataTypes.UUID, allowNull: true, field: 'authorized_by_person_id' },
+    personId: { type: DataTypes.UUID, allowNull: true, field: 'person_id' },
+    documentType: { type: DataTypes.ENUM('CC', 'CE', 'NIT', 'PA', 'TI', 'RC', 'PEP', 'PPT', 'NUIP', 'OTHER'), allowNull: true, field: 'document_type' },
+    documentNumber: { type: DataTypes.STRING(30), allowNull: true, field: 'document_number' },
+    fullName: { type: DataTypes.STRING(200), allowNull: false, field: 'full_name' },
+    phone: { type: DataTypes.STRING(30), allowNull: true, field: 'phone' },
+    relationship: { type: DataTypes.STRING(80), allowNull: true, field: 'relationship' },
+    authorizationType: { type: DataTypes.ENUM('permanent', 'temporary', 'recurring'), allowNull: true, field: 'authorization_type' },
+    validFrom: { type: DataTypes.DATEONLY, allowNull: true, field: 'valid_from' },
+    validUntil: { type: DataTypes.DATEONLY, allowNull: true, field: 'valid_until' },
+    allowedDays: { type: DataTypes.ARRAY(DataTypes.SMALLINT), allowNull: true, field: 'allowed_days' },
+    allowedFrom: { type: DataTypes.TIME, allowNull: true, field: 'allowed_from' },
+    allowedUntil: { type: DataTypes.TIME, allowNull: true, field: 'allowed_until' },
+    photoUrl: { type: DataTypes.TEXT, allowNull: true, field: 'photo_url' },
+    isActive: { type: DataTypes.BOOLEAN, allowNull: true, field: 'is_active' },
+    notes: { type: DataTypes.TEXT, allowNull: true, field: 'notes' },
+    createdBy: { type: DataTypes.UUID, allowNull: true, field: 'created_by' },
+    updatedBy: { type: DataTypes.UUID, allowNull: true, field: 'updated_by' },
+}, { tableName: 'authorized_persons', underscored: true, timestamps: true, createdAt: 'createdAt', updatedAt: 'updatedAt', paranoid: true, deletedAt: 'deletedAt' });

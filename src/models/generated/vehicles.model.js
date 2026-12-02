@@ -1,0 +1,26 @@
+'use strict';
+// AUTO-GENERADO por scripts/generate-models.js — NO EDITAR A MANO (tabla: vehicles)
+module.exports = (sequelize, DataTypes) => sequelize.define('Vehicle', {
+    id: { type: DataTypes.UUID, primaryKey: true, defaultValue: DataTypes.UUIDV4, allowNull: true, field: 'id' },
+    complexId: { type: DataTypes.UUID, allowNull: false, field: 'complex_id' },
+    unitId: { type: DataTypes.UUID, allowNull: true, field: 'unit_id' },
+    ownerPersonId: { type: DataTypes.UUID, allowNull: true, field: 'owner_person_id' },
+    vehicleType: { type: DataTypes.ENUM('car', 'motorcycle', 'bicycle', 'truck', 'van', 'electric_scooter', 'other'), allowNull: true, field: 'vehicle_type' },
+    plate: { type: DataTypes.STRING(15), allowNull: true, field: 'plate' },
+    serialNumber: { type: DataTypes.STRING(60), allowNull: true, field: 'serial_number' },
+    brand: { type: DataTypes.STRING(60), allowNull: true, field: 'brand' },
+    model: { type: DataTypes.STRING(60), allowNull: true, field: 'model' },
+    modelYear: { type: DataTypes.SMALLINT, allowNull: true, field: 'model_year' },
+    color: { type: DataTypes.STRING(40), allowNull: true, field: 'color' },
+    photoUrl: { type: DataTypes.TEXT, allowNull: true, field: 'photo_url' },
+    rfidTag: { type: DataTypes.STRING(60), allowNull: true, field: 'rfid_tag' },
+    isTemporary: { type: DataTypes.BOOLEAN, allowNull: true, field: 'is_temporary' },
+    validUntil: { type: DataTypes.DATEONLY, allowNull: true, field: 'valid_until' },
+    soatExpiresOn: { type: DataTypes.DATEONLY, allowNull: true, field: 'soat_expires_on' },
+    technicalInspectionExpiresOn: { type: DataTypes.DATEONLY, allowNull: true, field: 'technical_inspection_expires_on' },
+    isActive: { type: DataTypes.BOOLEAN, allowNull: true, field: 'is_active' },
+    isBlocked: { type: DataTypes.BOOLEAN, allowNull: true, field: 'is_blocked' },
+    notes: { type: DataTypes.TEXT, allowNull: true, field: 'notes' },
+    createdBy: { type: DataTypes.UUID, allowNull: true, field: 'created_by' },
+    updatedBy: { type: DataTypes.UUID, allowNull: true, field: 'updated_by' },
+}, { tableName: 'vehicles', underscored: true, timestamps: true, createdAt: 'createdAt', updatedAt: 'updatedAt', paranoid: true, deletedAt: 'deletedAt' });

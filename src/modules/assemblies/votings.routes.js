@@ -1,0 +1,21 @@
+'use strict';
+const express = require('express');
+const svc = require('./votings.service');
+const v = require('./assemblies.validator');
+const { idParams } = require('../../core/crudRouter');
+const validate = require('../../middlewares/validate');
+const authorize = require('../../middlewares/authorize');
+const { route, ok, created } = require('../../core/http');
+
+const staff = authorize('votings.update');
+const r = express.Router();
+r.get('/:id', authorize('votings.view', 'assemblies.view'), validate({ params: idParams }), route(async (req) => ok(await svc.get(req.ctx, req.params.id))));
+r.get('/:id/results', authorize('votings.view', 'assemblies.view'), validate({ params: idParams }), route(async (req) => ok(await svc.results(req.ctx, req.params.id))));
+r.post('/:id/open', staff, validate({ params: idParams }), route(async (req) => ok(await svc.open(req.ctx, req.params.id))));
+r.post('/:id/close', staff, validate({ params: idParams }), route(async (req) => ok(await svc.close(req.ctx, req.params.id))));
+r.post('/:id/cancel', staff, validate({ params: idParams, body: v.reason }), route(async (req) => ok(await svc.cancel(req.ctx, req.params.id, req.body.reason))));
+r.get('/:id/participation', staff, validate({ params: idParams }), route(async (req) => ok(await svc.participation(req.ctx, req.params.id))));
+r.get('/:id/votes', staff, validate({ params: idParams }), route(async (req) => ok(await svc.votesList(req.ctx, req.params.id))));
+r.post('/:id/vote', authorize('assemblies.vote'), validate({ params: idParams, body: v.vote }), route(async (req) => created(await svc.vote(req.ctx, req.params.id, req.body, req.ip))));
+r.post('/:id/manual-vote', staff, validate({ params: idParams, body: v.manualVote }), route(async (req) => created(await svc.manualVote(req.ctx, req.params.id, req.body))));
+module.exports = r;

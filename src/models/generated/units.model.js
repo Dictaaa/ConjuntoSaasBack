@@ -1,0 +1,27 @@
+'use strict';
+// AUTO-GENERADO por scripts/generate-models.js — NO EDITAR A MANO (tabla: units)
+module.exports = (sequelize, DataTypes) => sequelize.define('Unit', {
+    id: { type: DataTypes.UUID, primaryKey: true, defaultValue: DataTypes.UUIDV4, allowNull: true, field: 'id' },
+    complexId: { type: DataTypes.UUID, allowNull: false, field: 'complex_id' },
+    buildingId: { type: DataTypes.UUID, allowNull: true, field: 'building_id' },
+    floorId: { type: DataTypes.UUID, allowNull: true, field: 'floor_id' },
+    code: { type: DataTypes.STRING(40), allowNull: false, field: 'code' },
+    number: { type: DataTypes.STRING(20), allowNull: true, field: 'number' },
+    kind: { type: DataTypes.ENUM('apartment', 'house', 'commercial_space', 'office', 'penthouse', 'studio', 'other'), allowNull: true, field: 'kind' },
+    occupancyStatus: { type: DataTypes.ENUM('owner_occupied', 'rented', 'vacant', 'for_sale', 'for_rent', 'under_renovation', 'unavailable'), allowNull: true, field: 'occupancy_status' },
+    realEstateRegistration: { type: DataTypes.STRING(50), allowNull: true, field: 'real_estate_registration' },
+    cadastralNumber: { type: DataTypes.STRING(50), allowNull: true, field: 'cadastral_number' },
+    builtAreaM2: { type: DataTypes.DECIMAL(10, 2), allowNull: true, field: 'built_area_m2' },
+    privateAreaM2: { type: DataTypes.DECIMAL(10, 2), allowNull: true, field: 'private_area_m2' },
+    terraceAreaM2: { type: DataTypes.DECIMAL(10, 2), allowNull: true, field: 'terrace_area_m2' },
+    bedrooms: { type: DataTypes.SMALLINT, allowNull: true, field: 'bedrooms' },
+    bathrooms: { type: DataTypes.SMALLINT, allowNull: true, field: 'bathrooms' },
+    stratum: { type: DataTypes.SMALLINT, allowNull: true, field: 'stratum' },
+    coefficient: { type: DataTypes.DECIMAL(12, 9), allowNull: true, field: 'coefficient' },
+    expenseCoefficient: { type: DataTypes.DECIMAL(12, 9), allowNull: true, field: 'expense_coefficient' },
+    deliveryDate: { type: DataTypes.DATEONLY, allowNull: true, field: 'delivery_date' },
+    isActive: { type: DataTypes.BOOLEAN, allowNull: true, field: 'is_active' },
+    notes: { type: DataTypes.TEXT, allowNull: true, field: 'notes' },
+    createdBy: { type: DataTypes.UUID, allowNull: true, field: 'created_by' },
+    updatedBy: { type: DataTypes.UUID, allowNull: true, field: 'updated_by' },
+}, { tableName: 'units', underscored: true, timestamps: true, createdAt: 'createdAt', updatedAt: 'updatedAt', paranoid: true, deletedAt: 'deletedAt' });

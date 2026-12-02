@@ -1,0 +1,25 @@
+'use strict';
+// AUTO-GENERADO por scripts/generate-models.js — NO EDITAR A MANO (tabla: maintenance_requests)
+module.exports = (sequelize, DataTypes) => sequelize.define('MaintenanceRequest', {
+    id: { type: DataTypes.UUID, primaryKey: true, defaultValue: DataTypes.UUIDV4, allowNull: true, field: 'id' },
+    complexId: { type: DataTypes.UUID, allowNull: false, field: 'complex_id' },
+    requestNumber: { type: DataTypes.STRING(30), allowNull: false, field: 'request_number' },
+    categoryId: { type: DataTypes.UUID, allowNull: true, field: 'category_id' },
+    assetId: { type: DataTypes.UUID, allowNull: true, field: 'asset_id' },
+    unitId: { type: DataTypes.UUID, allowNull: true, field: 'unit_id' },
+    buildingId: { type: DataTypes.UUID, allowNull: true, field: 'building_id' },
+    commonAreaId: { type: DataTypes.UUID, allowNull: true, field: 'common_area_id' },
+    requestedByPersonId: { type: DataTypes.UUID, allowNull: true, field: 'requested_by_person_id' },
+    locationDescription: { type: DataTypes.STRING(255), allowNull: true, field: 'location_description' },
+    title: { type: DataTypes.STRING(200), allowNull: false, field: 'title' },
+    description: { type: DataTypes.TEXT, allowNull: true, field: 'description' },
+    priority: { type: DataTypes.ENUM('low', 'medium', 'high', 'urgent', 'emergency'), allowNull: true, field: 'priority' },
+    status: { type: DataTypes.ENUM('open', 'reviewed', 'approved', 'converted', 'rejected', 'cancelled', 'closed'), allowNull: true, field: 'status' },
+    reportedAt: { type: DataTypes.DATE, allowNull: true, field: 'reported_at' },
+    reviewedBy: { type: DataTypes.UUID, allowNull: true, field: 'reviewed_by' },
+    reviewedAt: { type: DataTypes.DATE, allowNull: true, field: 'reviewed_at' },
+    rejectionReason: { type: DataTypes.TEXT, allowNull: true, field: 'rejection_reason' },
+    pqrsRequestId: { type: DataTypes.UUID, allowNull: true, field: 'pqrs_request_id' },
+    createdBy: { type: DataTypes.UUID, allowNull: true, field: 'created_by' },
+    updatedBy: { type: DataTypes.UUID, allowNull: true, field: 'updated_by' },
+}, { tableName: 'maintenance_requests', underscored: true, timestamps: true, createdAt: 'createdAt', updatedAt: 'updatedAt', paranoid: true, deletedAt: 'deletedAt' });

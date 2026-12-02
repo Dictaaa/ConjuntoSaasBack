@@ -1,0 +1,27 @@
+'use strict';
+// AUTO-GENERADO por scripts/generate-models.js — NO EDITAR A MANO (tabla: management_companies)
+module.exports = (sequelize, DataTypes) => sequelize.define('ManagementCompany', {
+    id: { type: DataTypes.UUID, primaryKey: true, defaultValue: DataTypes.UUIDV4, allowNull: true, field: 'id' },
+    slug: { type: DataTypes.STRING(60), allowNull: false, field: 'slug' },
+    legalName: { type: DataTypes.STRING(200), allowNull: false, field: 'legal_name' },
+    tradeName: { type: DataTypes.STRING(200), allowNull: true, field: 'trade_name' },
+    taxIdType: { type: DataTypes.ENUM('CC', 'CE', 'NIT', 'PA', 'TI', 'RC', 'PEP', 'PPT', 'NUIP', 'OTHER'), allowNull: true, field: 'tax_id_type' },
+    taxId: { type: DataTypes.STRING(30), allowNull: false, field: 'tax_id' },
+    taxIdDv: { type: DataTypes.CHAR(1), allowNull: true, field: 'tax_id_dv' },
+    email: { type: DataTypes.CITEXT, allowNull: true, field: 'email' },
+    phone: { type: DataTypes.STRING(30), allowNull: true, field: 'phone' },
+    address: { type: DataTypes.TEXT, allowNull: true, field: 'address' },
+    cityId: { type: DataTypes.UUID, allowNull: true, field: 'city_id' },
+    website: { type: DataTypes.STRING(200), allowNull: true, field: 'website' },
+    logoUrl: { type: DataTypes.TEXT, allowNull: true, field: 'logo_url' },
+    legalRepresentativeName: { type: DataTypes.STRING(200), allowNull: true, field: 'legal_representative_name' },
+    legalRepresentativeDocument: { type: DataTypes.STRING(30), allowNull: true, field: 'legal_representative_document' },
+    timezone: { type: DataTypes.STRING(50), allowNull: true, field: 'timezone' },
+    locale: { type: DataTypes.STRING(10), allowNull: true, field: 'locale' },
+    currency: { type: DataTypes.CHAR(3), allowNull: true, field: 'currency' },
+    status: { type: DataTypes.ENUM('onboarding', 'active', 'inactive', 'suspended'), allowNull: true, field: 'status' },
+    onboardingCompletedAt: { type: DataTypes.DATE, allowNull: true, field: 'onboarding_completed_at' },
+    settings: { type: DataTypes.JSONB, allowNull: true, field: 'settings' },
+    createdBy: { type: DataTypes.UUID, allowNull: true, field: 'created_by' },
+    updatedBy: { type: DataTypes.UUID, allowNull: true, field: 'updated_by' },
+}, { tableName: 'management_companies', underscored: true, timestamps: true, createdAt: 'createdAt', updatedAt: 'updatedAt', paranoid: true, deletedAt: 'deletedAt' });
