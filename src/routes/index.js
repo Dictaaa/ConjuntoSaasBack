@@ -11,6 +11,7 @@ api.use('/auth', require('../modules/auth/auth.routes'));
 // Todo lo demás es de un conjunto: JWT + X-Complex-Id + membresía + RLS
 const scoped = express.Router();
 scoped.use(authenticate, tenant);
+scoped.use('/context', require('../modules/auth/context.routes'));   // permisos + plan del conjunto activo (para el front)
 scoped.use('/units', require('../modules/properties/units.routes'));
 scoped.use('/buildings', require('../modules/properties/buildings.routes'));
 scoped.use('/persons', require('../modules/people/persons.routes'));
