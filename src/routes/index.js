@@ -32,6 +32,9 @@ scoped.use('/interest', require('../modules/finance/interest.routes'));
 scoped.use('/expenses', require('../modules/finance/expenses.routes'));          // cuentas por pagar y comprobantes de egreso
 scoped.use('/expense-categories', require('../modules/finance/expenseCategories.routes'));
 scoped.use('/bank-accounts', require('../modules/finance/bankAccounts.routes'));
+scoped.use('/files', require('../modules/documents/files.routes'));                 // subida de archivos (cuerpo binario)
+scoped.use('/documents', require('../modules/documents/documents.routes'));
+scoped.use('/document-categories', require('../modules/documents/documentCategories.routes'));
 scoped.use('/access-points', require('../modules/access/accessPoints.routes'));
 scoped.use('/visitors', require('../modules/access/visitors.routes'));
 scoped.use('/visits', require('../modules/access/visits.routes'));

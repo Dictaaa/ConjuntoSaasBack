@@ -18,7 +18,7 @@ app.disable('x-powered-by');
 app.use((req, res, next) => { req.id = req.get('x-request-id') || crypto.randomUUID(); res.setHeader('x-request-id', req.id); next(); });
 app.use(pinoHttp({ logger, genReqId: (req) => req.id, customLogLevel: (_r, res, err) => (err || res.statusCode >= 500 ? 'error' : res.statusCode >= 400 ? 'warn' : 'info') }));
 app.use(helmet());
-app.use(cors({ origin: env.CORS_ORIGINS === '*' ? true : env.CORS_ORIGINS.split(','), credentials: true, allowedHeaders: ['Content-Type', 'Authorization', 'X-Complex-Id', 'X-Request-Id'] }));
+app.use(cors({ origin: env.CORS_ORIGINS === '*' ? true : env.CORS_ORIGINS.split(','), credentials: true, allowedHeaders: ['Content-Type', 'Authorization', 'X-Complex-Id', 'X-Request-Id', 'X-File-Name'], exposedHeaders: ['Content-Disposition'] }));
 app.use(compression());
 app.use(express.json({ limit: '1mb' }));
 app.use(globalLimiter);

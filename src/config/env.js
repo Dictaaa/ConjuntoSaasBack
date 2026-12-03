@@ -2,6 +2,9 @@
 require('dotenv').config();
 const { z } = require('zod');
 
+/** Una variable vacía en el .env cuenta como no definida. */
+const blank = (t) => z.preprocess((v) => (v === '' ? undefined : v), t);
+
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().default(3000),
@@ -19,6 +22,17 @@ const schema = z.object({
   DATA_ENC_KEY: z.string().min(1, 'DATA_ENC_KEY requerido (openssl rand -base64 32)'),
   ENABLE_JOBS: z.enum(['true', 'false']).default('false'),
   LOG_LEVEL: z.string().default('info'),
+  // Archivos (documentos, soportes): 'local' = carpeta del servidor (desarrollo); 'supabase' = Supabase Storage
+  STORAGE_DRIVER: z.enum(['local', 'supabase']).default('local'),
+  STORAGE_LOCAL_DIR: z.string().default('storage'),
+  STORAGE_BUCKET: z.string().default('documents'),
+  SUPABASE_URL: blank(z.string().url().optional()),
+  SUPABASE_SERVICE_KEY: blank(z.string().optional()),
+  UPLOAD_MAX_MB: z.coerce.number().min(1).max(100).default(20),
+}).superRefine((v, c) => {
+  if (v.STORAGE_DRIVER === 'supabase' && (!v.SUPABASE_URL || !v.SUPABASE_SERVICE_KEY)) {
+    c.addIssue({ code: 'custom', path: ['SUPABASE_URL'], message: 'STORAGE_DRIVER=supabase exige SUPABASE_URL y SUPABASE_SERVICE_KEY' });
+  }
 });
 
 const parsed = schema.safeParse(process.env);
