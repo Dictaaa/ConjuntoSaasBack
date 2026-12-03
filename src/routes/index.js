@@ -29,6 +29,9 @@ scoped.use('/fee-schedules', require('../modules/finance/feeSchedules.routes'));
 scoped.use('/billing-settings', require('../modules/finance/billingSettings.routes'));
 scoped.use('/usury-rates', require('../modules/finance/usuryRates.routes'));
 scoped.use('/interest', require('../modules/finance/interest.routes'));
+scoped.use('/expenses', require('../modules/finance/expenses.routes'));          // cuentas por pagar y comprobantes de egreso
+scoped.use('/expense-categories', require('../modules/finance/expenseCategories.routes'));
+scoped.use('/bank-accounts', require('../modules/finance/bankAccounts.routes'));
 scoped.use('/access-points', require('../modules/access/accessPoints.routes'));
 scoped.use('/visitors', require('../modules/access/visitors.routes'));
 scoped.use('/visits', require('../modules/access/visits.routes'));
