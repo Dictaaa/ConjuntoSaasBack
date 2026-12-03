@@ -14,6 +14,9 @@ const scoped = express.Router();
 scoped.use(authenticate, tenant);
 scoped.use('/context', require('../modules/auth/context.routes'));   // permisos + plan del conjunto activo (para el front)
 scoped.use('/me', require('../modules/me/me.routes'));                // lo del usuario: sus viviendas
+scoped.use('/permissions', require('../modules/users/permissions.routes'));   // catálogo para armar roles
+scoped.use('/roles', require('../modules/users/roles.routes'));
+scoped.use('/memberships', require('../modules/users/memberships.routes'));   // usuarios del conjunto
 scoped.use('/units', require('../modules/properties/units.routes'));
 scoped.use('/floors', require('../modules/properties/floors.routes'));
 scoped.use('/buildings', require('../modules/properties/buildings.routes'));

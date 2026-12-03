@@ -94,10 +94,13 @@ async function forgotPassword(email) {
     text: `Restablece tu contraseña (vence en 1 hora): ${env.APP_URL}/reset-password?token=${token}` });
 }
 
+/** Sirve para restablecer la contraseña y para aceptar una invitación: en ambos casos el correo queda comprobado y la cuenta pendiente se activa. */
 async function resetPassword({ token, newPassword }) {
-  const row = await repo.consumeToken({ type: 'password_reset', tokenHash: sha256(token) });
+  const tokenHash = sha256(token);
+  const row = (await repo.consumeToken({ type: 'password_reset', tokenHash })) || (await repo.consumeToken({ type: 'invitation', tokenHash }));
   if (!row) throw BadRequest('Token inválido o vencido');
   await repo.setPassword(row.user_id, await bcrypt.hash(newPassword, env.BCRYPT_ROUNDS));
+  await repo.activateInvitedUser(row.user_id);
   await repo.revokeAllSessions(row.user_id);
 }
 

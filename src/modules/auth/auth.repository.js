@@ -58,9 +58,14 @@ const consumeToken = async ({ type, tokenHash }) => (await adminExec(
 
 const setPassword = (id, hash) => adminExec(
   `UPDATE users SET password_hash = :hash, password_changed_at = now(), must_change_password = false, failed_login_attempts = 0, locked_until = NULL WHERE id = :id`, { id, hash });
+/** Cuenta invitada que ya creó su contraseña: queda activa y sus membresías, aceptadas. */
+const activateInvitedUser = async (id) => {
+  await adminExec(`UPDATE users SET status = 'active', email_verified_at = COALESCE(email_verified_at, now()) WHERE id = :id AND status = 'pending'`, { id });
+  await adminExec(`UPDATE memberships SET accepted_at = now() WHERE user_id = :id AND accepted_at IS NULL AND invited_at IS NOT NULL AND deleted_at IS NULL`, { id });
+};
 const setMfaSecret = (id, enc) => adminExec(`UPDATE users SET mfa_secret = :enc, mfa_enabled = false WHERE id = :id`, { id, enc });
 const setMfaEnabled = (id, enabled) => adminExec(
   `UPDATE users SET mfa_enabled = :enabled, mfa_secret = CASE WHEN :enabled THEN mfa_secret ELSE NULL END WHERE id = :id`, { id, enabled });
 
 module.exports = { findUserByEmail, findUserById, touchLoginOk, registerFailure, createSession, findSessionByHash, revokeSession,
-  revokeAllSessions, isSessionActive, listMemberships, saveToken, consumeToken, setPassword, setMfaSecret, setMfaEnabled };
+  revokeAllSessions, isSessionActive, listMemberships, saveToken, consumeToken, setPassword, activateInvitedUser, setMfaSecret, setMfaEnabled };
