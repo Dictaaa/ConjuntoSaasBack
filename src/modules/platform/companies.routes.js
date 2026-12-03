@@ -9,6 +9,7 @@
  *   DELETE /platform/companies/:id/admins/:adminId  quitarle el acceso
  */
 const express = require('express');
+const planLimits = require('../../core/planLimits');
 const { z } = require('zod');
 const validate = require('../../middlewares/validate');
 const { idParams } = require('../../core/crudRouter');
@@ -50,15 +51,16 @@ async function findCompany(id, t = null) {
 
 async function detail(id) {
   const c = await findCompany(id);
-  const [complexes, subscriptions, admins] = await Promise.all([
+  const [complexes, subscriptions, admins, usage] = await Promise.all([
     db.select(`SELECT c.id, c.name, c.slug, c.status, c.complex_type, c.created_at,
         (SELECT count(*)::int FROM units u WHERE u.complex_id = c.id AND u.deleted_at IS NULL) AS unit_count
         FROM complexes c WHERE c.company_id = :id AND c.deleted_at IS NULL ORDER BY c.name`, { id }),
     subs.listForCompany(id),
     listAdmins({ companyId: id }),
+    planLimits.usage(id),
   ]);
   const { settings, ...rest } = c;
-  return { ...rest, displayName: nameOf(c), complexes, subscriptions, currentSubscription: subscriptions[0] || null, admins };
+  return { ...rest, displayName: nameOf(c), complexes, subscriptions, currentSubscription: subscriptions[0] || null, admins, usage };
 }
 
 const r = express.Router();

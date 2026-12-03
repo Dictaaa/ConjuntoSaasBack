@@ -6,6 +6,7 @@
  * Solo tipos de documento e imagen, hasta env.UPLOAD_MAX_MB.
  */
 const crypto = require('crypto');
+const planLimits = require('../../core/planLimits');
 const express = require('express');
 const env = require('../../config/env');
 const authorize = require('../../middlewares/authorize');
@@ -62,6 +63,8 @@ r.post('/', authorize('documents.create', 'documents.update', 'map.create', 'map
     if (!buffer.length) throw BadRequest('El archivo está vacío');
     const magic = MAGIC[mimeType];
     if (magic && !magic.every((b, i) => buffer[i] === b)) throw BadRequest('El contenido del archivo no corresponde a su tipo');
+
+    await planLimits.assertWithin(ctx, 'storage', buffer.length / (1024 * 1024)); // espacio de archivos de toda la empresa
 
     const now = new Date();
     const key = `${ctx.complexId}/${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, '0')}/${crypto.randomUUID()}-${safeName(originalName)}`;

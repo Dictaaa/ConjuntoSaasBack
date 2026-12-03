@@ -13,6 +13,7 @@
  * Nadie modifica su propia membresía ni la de alguien con permisos que él no tiene (ver access.js).
  */
 const express = require('express');
+const planLimits = require('../../core/planLimits');
 const { z } = require('zod');
 const { Op, col, where: sqlWhere } = require('sequelize');
 const validate = require('../../middlewares/validate');
@@ -141,6 +142,7 @@ r.post('/', authorize('users.invite', 'users.create'), validate({ body: inviteBo
   await assertPerson(ctx, personId);
 
   let user = await User.findOne({ where: { email } });
+  await planLimits.assertUserSeat(ctx, user?.id ?? null, roleId); // los accesos de trabajo tienen cupo en el plan
   if (!user) user = await User.create({ email, firstName, lastName: lastName || null, phone: phone || null, status: 'pending', createdBy: ctx.userId });
 
   const now = new Date();
@@ -167,6 +169,10 @@ r.patch('/:id', authorize('users.update'), validate({ params: idParams, body: up
   if (!LIVE.includes(m.status)) throw Conflict('El acceso está revocado o vencido: invítalo de nuevo', 'MEMBERSHIP_CLOSED');
   const dto = req.body;
   if (dto.roleId && dto.roleId !== m.roleId) await assertAssignableRole(ctx, dto.roleId);
+  // Cambiar a un rol de trabajo o reactivar un acceso suspendido puede ocupar un cupo del plan
+  if ((dto.roleId && dto.roleId !== m.roleId) || (dto.status === 'active' && m.status !== 'active')) {
+    await planLimits.assertUserSeat(ctx, m.userId, dto.roleId ?? m.roleId);
+  }
   if (dto.personId !== undefined) await assertPerson(ctx, dto.personId);
   if (dto.validUntil && dto.validUntil <= m.validFrom) throw BadRequest('La vigencia debe terminar después de su inicio');
   await m.update({ ...dto, updatedBy: ctx.userId });

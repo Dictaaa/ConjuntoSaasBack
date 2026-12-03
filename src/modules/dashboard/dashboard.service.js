@@ -11,6 +11,7 @@ const { hasFeature } = require('../../middlewares/requireFeature');
 const { ownUnitIds } = require('../../core/ownScope');
 const expenses = require('../finance/expenses.service');
 const announcements = require('../communications/announcements.service');
+const planLimits = require('../../core/planLimits');
 
 const sel = (sql, replacements) => sequelize.query(sql, { replacements, type: QueryTypes.SELECT });
 const one = async (sql, r) => (await sel(sql, r))[0] || {};
@@ -34,6 +35,12 @@ const day = (col) => `(${col} AT TIME ZONE :tz)::date`;
 // ------------------------------------------------------------------ bloques de la administración
 
 const adminBlocks = {
+  /** Consumo del plan de la empresa (inmuebles, usuarios, almacenamiento): solo para quien administra. */
+  async plan(ctx) {
+    if (!can(ctx, 'settings.view', 'users.invite') || !ctx.companyId) return undefined;
+    return planLimits.usage(ctx.companyId);
+  },
+
   async finance(ctx, p) {
     if (!can(ctx, 'invoices.create')) return undefined;
     const [r, pay, billed] = await Promise.all([

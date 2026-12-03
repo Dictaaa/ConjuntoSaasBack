@@ -2,6 +2,7 @@
 const BaseService = require('../../core/BaseService');
 const { NotFound, Unprocessable } = require('../../core/errors');
 const { Unit, Building, Floor, UnitOwnership, UnitOccupancy, Person } = require('../../models');
+const planLimits = require('../../core/planLimits');
 
 const personAttrs = ['id', 'fullName', 'documentType', 'documentNumber', 'email', 'mobile'];
 
@@ -14,6 +15,12 @@ class UnitsService extends BaseService {
       defaultSort: [['code', 'ASC']],
       listInclude: [{ model: Building, as: 'building', attributes: ['id', 'code', 'name'] }, { model: Floor, as: 'floor', attributes: ['id', 'levelNumber'] }],
     });
+  }
+
+  /** El plan limita los inmuebles de toda la empresa. */
+  async create(ctx, dto) {
+    await planLimits.assertWithin(ctx, 'units', 1);
+    return super.create(ctx, dto);
   }
 
   /** Detalle enriquecido: torre/piso + propietarios y residentes vigentes. */
