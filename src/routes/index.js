@@ -9,6 +9,9 @@ const api = express.Router();
 // Públicas / de cuenta
 api.use('/auth', require('../modules/auth/auth.routes'));
 
+// Consola de la plataforma (superadministrador): de todas las empresas, sin conjunto activo
+api.use('/platform', authenticate, require('../modules/platform/platformOnly'), require('../modules/platform/platform.routes'));
+
 // Todo lo demás es de un conjunto: JWT + X-Complex-Id + membresía + RLS
 const scoped = express.Router();
 scoped.use(authenticate, tenant);

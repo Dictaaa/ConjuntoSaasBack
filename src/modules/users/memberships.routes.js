@@ -15,19 +15,16 @@
 const express = require('express');
 const { z } = require('zod');
 const { Op, col, where: sqlWhere } = require('sequelize');
-const env = require('../../config/env');
 const validate = require('../../middlewares/validate');
 const authorize = require('../../middlewares/authorize');
 const { route, ok, created, noContent } = require('../../core/http');
 const { idParams } = require('../../core/crudRouter');
-const { sha256, randomToken } = require('../../core/crypto');
 const { BadRequest, Conflict, Forbidden, NotFound } = require('../../core/errors');
-const { sendMail } = require('../../integrations/messaging/email.service');
+const { sendInvitation, sendAccessNotice } = require('../auth/invitation');
 const { clearPermissionCache } = require('../auth/permissions.service');
 const { sequelize, Membership, MembershipPermission, Permission, Person, Role, User } = require('../../models');
 const { findVisibleRole, roleCodes, permissionsByCode, assertAssignable } = require('./access');
 
-const INVITE_DAYS = 7;
 const uuid = z.string().uuid();
 const codes = z.array(z.string().trim().min(3).max(100)).max(500);
 const LIVE = ['active', 'invited', 'suspended'];
@@ -107,20 +104,6 @@ async function assertAssignableRole(ctx, roleId) {
   return role;
 }
 
-/**
- * Invitación: un token de un solo uso (vence en INVITE_DAYS días) para que el usuario cree su contraseña. Se guarda en la
- * transacción de la petición porque el usuario puede haberse creado en ella. Anula las invitaciones anteriores.
- */
-async function sendInvitation(user, complexName) {
-  const token = randomToken(32);
-  await sequelize.query(`UPDATE user_tokens SET used_at = now() WHERE user_id = :userId AND token_type = 'invitation' AND used_at IS NULL`, { replacements: { userId: user.id } });
-  await sequelize.query(
-    `INSERT INTO user_tokens (user_id, token_type, token_hash, expires_at) VALUES (:userId, 'invitation', :hash, now() + make_interval(days => :days))`,
-    { replacements: { userId: user.id, hash: sha256(token), days: INVITE_DAYS } });
-  await sendMail({ to: user.email, subject: `Invitación a ${complexName || 'tu conjunto'}`,
-    text: `Hola ${user.firstName}, te dieron acceso a ${complexName || 'tu conjunto'}. Crea tu contraseña (el enlace vence en ${INVITE_DAYS} días): ${env.APP_URL}/reset-password?token=${token}&invite=1` });
-}
-
 async function complexName(ctx) {
   const [row] = await sequelize.query(`SELECT name FROM complexes WHERE id = :id`, { replacements: { id: ctx.complexId }, type: sequelize.QueryTypes.SELECT });
   return row?.name || null;
@@ -171,7 +154,7 @@ r.post('/', authorize('users.invite', 'users.create'), validate({ body: inviteBo
   const name = await complexName(ctx);
   const invitationSent = user.status === 'pending' || !user.passwordHash;
   if (invitationSent) await sendInvitation(user, name);
-  else await sendMail({ to: user.email, subject: `Acceso a ${name || 'un conjunto'}`, text: `Hola ${user.firstName}, ahora tienes acceso a ${name || 'un nuevo conjunto'}. Entra con tu cuenta de siempre: ${env.APP_URL}/login` });
+  else await sendAccessNotice(user, name);
 
   clearPermissionCache();
   return created({ ...(await detail(ctx, m.id)), invitationSent });

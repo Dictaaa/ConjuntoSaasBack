@@ -22,3 +22,4 @@ module.exports = (featureKey) => async (req, _res, next) => {
   } catch (e) { next(e); }
 };
 module.exports.hasFeature = hasFeature;
+module.exports.clearFeatureCache = () => cache.clear();
