@@ -17,8 +17,23 @@ app.disable('x-powered-by');
 
 app.use((req, res, next) => { req.id = req.get('x-request-id') || crypto.randomUUID(); res.setHeader('x-request-id', req.id); next(); });
 app.use(pinoHttp({ logger, genReqId: (req) => req.id, customLogLevel: (_r, res, err) => (err || res.statusCode >= 500 ? 'error' : res.statusCode >= 400 ? 'warn' : 'info') }));
-app.use(helmet());
-app.use(cors({ origin: env.CORS_ORIGINS === '*' ? true : env.CORS_ORIGINS.split(','), credentials: true, allowedHeaders: ['Content-Type', 'Authorization', 'X-Complex-Id', 'X-Request-Id', 'X-File-Name'], exposedHeaders: ['Content-Disposition'] }));
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+
+/** El navegador envía solo el origen (https://usuario.github.io), sin ruta ni "/" final: se normaliza cada entrada así. */
+const toOrigin = (s) => { try { return new URL(s.trim()).origin; } catch { return s.trim().replace(/\/+$/, ''); } };
+const allowedOrigins = env.CORS_ORIGINS.trim() === '*' ? null : new Set(env.CORS_ORIGINS.split(',').map(toOrigin).filter(Boolean));
+const corsOptions = {
+  origin: (origin, cb) => {
+    if (!origin || !allowedOrigins || allowedOrigins.has(origin)) return cb(null, true);
+    logger.warn({ origin, allowed: [...allowedOrigins] }, 'CORS: origen no permitido (revise CORS_ORIGINS)');
+    return cb(null, false);
+  },
+  credentials: true,
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Complex-Id', 'X-Request-Id', 'X-File-Name'],
+  exposedHeaders: ['Content-Disposition'],
+  maxAge: 86400,
+};
+app.use(cors(corsOptions));
 app.use(compression());
 app.use(express.json({ limit: '1mb' }));
 app.use(globalLimiter);
