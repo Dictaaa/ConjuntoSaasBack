@@ -53,18 +53,26 @@ async function login({ email, password, mfaCode }, meta) {
   return { ...(await issueTokens(user, meta)), user: publicUser(user), memberships: await memberships(user.id) };
 }
 
-/** Rotación: cada refresh invalida el token usado. Si se reutiliza uno ya revocado => robo probable => se revocan TODAS las sesiones. */
+/** Margen para un refresh repetido casi a la vez (reintento de red, dos pestañas): se rechaza sin tratarlo como robo. */
+const ROTATION_GRACE_MS = 30_000;
+
+/**
+ * Rotación: cada refresh invalida el token usado. Si se reutiliza uno ya revocado => robo probable => se revocan TODAS las
+ * sesiones; salvo que se haya rotado hace menos de ROTATION_GRACE_MS (peticiones concurrentes del mismo cliente).
+ */
 async function refresh(refreshToken, meta) {
   const session = await repo.findSessionByHash(sha256(refreshToken));
   if (!session) throw Unauthorized('Refresh token inválido', 'INVALID_REFRESH_TOKEN');
   if (session.revoked_at) {
+    if (Date.now() - new Date(session.revoked_at).getTime() < ROTATION_GRACE_MS) throw Unauthorized('El token ya se renovó', 'REFRESH_TOKEN_ROTATED');
     await repo.revokeAllSessions(session.user_id);
     throw Unauthorized('Sesión comprometida; inicia sesión nuevamente', 'REFRESH_TOKEN_REUSED');
   }
   if (new Date(session.expires_at) < new Date()) throw Unauthorized('Sesión expirada', 'SESSION_EXPIRED');
   const user = await repo.findUserById(session.user_id);
   if (!user || user.status !== 'active') throw Forbidden('Cuenta deshabilitada', 'ACCOUNT_INACTIVE');
-  await repo.revokeSession(session.id);
+  // Atómico: si otra petición la rotó entre la lectura y aquí, esta pierde sin castigar al usuario.
+  if (!(await repo.revokeSession(session.id))) throw Unauthorized('El token ya se renovó', 'REFRESH_TOKEN_ROTATED');
   return issueTokens(user, meta);
 }
 

@@ -70,14 +70,20 @@ test('login: credenciales inválidas, correctas y /me', async () => {
   assert.equal((await api('GET', '/auth/me')).status, 401);
 });
 
-test('refresh: rota el token y detecta reutilización', async () => {
-  const r1 = await api('POST', '/auth/refresh', { body: { refreshToken: S.tokA.refreshToken } });
+test('refresh: rota el token, tolera la repetición inmediata y detecta la reutilización', async () => {
+  const old = S.tokA.refreshToken;
+  const r1 = await api('POST', '/auth/refresh', { body: { refreshToken: old } });
   assert.equal(r1.status, 200);
-  const reuse = await api('POST', '/auth/refresh', { body: { refreshToken: S.tokA.refreshToken } });
+  // Dos pestañas o un reintento de red: el mismo token otra vez en segundos no es robo (no cierra las sesiones)
+  const again = await api('POST', '/auth/refresh', { body: { refreshToken: old } });
+  assert.equal(again.status, 401); assert.equal(again.body.error.code, 'REFRESH_TOKEN_ROTATED');
+  // Pasado el margen, reutilizar el token viejo = robo probable: se revocan todas las sesiones
+  const hash = crypto.createHash('sha256').update(old).digest('hex');
+  await adminExec(`UPDATE user_sessions SET revoked_at = now() - interval '1 hour' WHERE refresh_token_hash = :hash`, { hash });
+  const reuse = await api('POST', '/auth/refresh', { body: { refreshToken: old } });
   assert.equal(reuse.status, 401); assert.equal(reuse.body.error.code, 'REFRESH_TOKEN_REUSED');
   const after = await api('POST', '/auth/refresh', { body: { refreshToken: r1.body.data.refreshToken } });
-  assert.equal(after.body.error.code, 'INVALID_REFRESH_TOKEN'.replace('INVALID_REFRESH_TOKEN', after.body.error.code)); // sesión revocada por seguridad
-  assert.equal(after.status, 401);
+  assert.equal(after.status, 401); // la sesión nueva también quedó revocada
   S.tokA = (await login(S.adminA)).body.data; // sesión nueva
 });
 

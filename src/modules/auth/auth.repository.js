@@ -26,7 +26,9 @@ const createSession = async ({ userId, tokenHash, ip, userAgent, expiresAt }) =>
 const findSessionByHash = async (hash) =>
   (await adminQuery(`SELECT * FROM user_sessions WHERE refresh_token_hash = :hash`, { hash }))[0];
 
-const revokeSession = (id) => adminExec(`UPDATE user_sessions SET revoked_at = now() WHERE id = :id AND revoked_at IS NULL`, { id });
+/** Revoca la sesión. Devuelve true solo a quien la revocó (dos refresh simultáneos: gana uno). */
+const revokeSession = async (id) =>
+  (await adminExec(`UPDATE user_sessions SET revoked_at = now() WHERE id = :id AND revoked_at IS NULL RETURNING id`, { id })).length > 0;
 const revokeAllSessions = (userId, exceptId = null) => adminExec(
   `UPDATE user_sessions SET revoked_at = now() WHERE user_id = :userId AND revoked_at IS NULL AND (:exceptId::uuid IS NULL OR id <> :exceptId::uuid)`,
   { userId, exceptId });
