@@ -37,6 +37,8 @@ class AttendanceService {
     const a = await this.assembly(ctx, id);
     if (!['convened', 'in_progress'].includes(a.status)) throw Conflict(`La asamblea está "${a.status}": no admite registro de asistencia`, 'NOT_OPEN');
     const staff = isStaff(ctx);
+    if (!dto.attendeePersonId && !staff) dto = { ...dto, attendeePersonId: ctx.personId };   // auto-registro: a su nombre
+    if (!dto.attendeePersonId) throw E(422, 'ATTENDEE_REQUIRED', 'Indica attendeePersonId: quién asiste');
     const unit = await Unit.findOne({ where: { id: dto.unitId, complexId: ctx.complexId, isActive: true } });
     if (!unit) throw NotFound('Vivienda');
     if (!(await Person.count({ where: { id: dto.attendeePersonId, complexId: ctx.complexId } }))) throw NotFound('Persona');

@@ -12,6 +12,10 @@ const base = z.object({
   personId: z.string().uuid(), userId: z.string().uuid().nullable(), positionId: z.string().uuid().nullable(), supervisorEmployeeId: z.string().uuid().nullable(), providerId: z.string().uuid().nullable(),
   employeeCode: z.string().trim().min(1).max(30), employmentOrigin: z.enum(E.employmentOrigin.type.values), employmentStatus: z.enum(E.employmentStatus.type.values),
   hireDate: date.nullable(), terminationDate: date.nullable(), terminationReason: z.string().max(1000).nullable(), notes: z.string().max(2000).nullable(),
+  // Seguridad social y pago (los revisa /hr/alerts)
+  epsName: z.string().trim().max(100).nullable(), pensionFund: z.string().trim().max(100).nullable(), arlName: z.string().trim().max(100).nullable(),
+  severanceFund: z.string().trim().max(100).nullable(), compensationFund: z.string().trim().max(100).nullable(),
+  bankName: z.string().trim().max(100).nullable(), bankAccountType: z.enum(E.bankAccountType.type.values).nullable(), bankAccountNumber: z.string().trim().max(40).nullable(),
 }).strict();
 
 class EmployeesService extends BaseService {

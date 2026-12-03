@@ -25,6 +25,12 @@ class ProxiesService {
     const grantor = staff ? dto.grantorPersonId : ctx.personId;
     if (!grantor) throw E(422, 'GRANTOR_REQUIRED', 'Indica grantorPersonId: quién otorga el poder');
     if (!staff && dto.grantorPersonId && dto.grantorPersonId !== ctx.personId) throw Forbidden('Solo puedes otorgar poderes a tu nombre', 'NOT_YOURSELF');
+    if (!dto.proxyPersonId && dto.proxyDocumentNumber) {                  // el propietario no ve el directorio: indica el documento del apoderado
+      const p = await Person.findOne({ where: { complexId: ctx.complexId, documentNumber: dto.proxyDocumentNumber }, attributes: ['id'] });
+      if (!p) throw E(422, 'PROXY_PERSON_NOT_FOUND', 'No encontramos a esa persona en el conjunto: pide a la administración que la registre');
+      dto = { ...dto, proxyPersonId: p.id };
+    }
+    if (!dto.proxyPersonId) throw E(422, 'PROXY_REQUIRED', 'Indica proxyPersonId o proxyDocumentNumber: quién representa');
     if (grantor === dto.proxyPersonId) throw E(422, 'SELF_PROXY', 'El apoderado no puede ser quien otorga el poder');
     if (!(await Unit.count({ where: { id: dto.unitId, complexId: ctx.complexId } }))) throw NotFound('Vivienda');
     if (!(await Person.count({ where: { id: dto.proxyPersonId, complexId: ctx.complexId } }))) throw NotFound('Apoderado');

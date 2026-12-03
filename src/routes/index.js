@@ -2,6 +2,7 @@
 const express = require('express');
 const authenticate = require('../middlewares/authenticate');
 const tenant = require('../middlewares/tenant');
+const requireFeature = require('../middlewares/requireFeature');
 
 const api = express.Router();
 
@@ -12,7 +13,9 @@ api.use('/auth', require('../modules/auth/auth.routes'));
 const scoped = express.Router();
 scoped.use(authenticate, tenant);
 scoped.use('/context', require('../modules/auth/context.routes'));   // permisos + plan del conjunto activo (para el front)
+scoped.use('/me', require('../modules/me/me.routes'));                // lo del usuario: sus viviendas
 scoped.use('/units', require('../modules/properties/units.routes'));
+scoped.use('/floors', require('../modules/properties/floors.routes'));
 scoped.use('/buildings', require('../modules/properties/buildings.routes'));
 scoped.use('/persons', require('../modules/people/persons.routes'));
 scoped.use('/invoices', require('../modules/finance/invoices.routes'));
@@ -48,8 +51,8 @@ scoped.use('/leave-requests', require('../modules/hr/leaves.routes'));
 scoped.use('/overtime', require('../modules/hr/overtime.routes'));
 scoped.use('/employee-tasks', require('../modules/hr/employeeTasks.routes'));
 scoped.use('/employee-novelties', require('../modules/hr/novelties.routes'));
-scoped.use('/payroll-periods', require('../modules/hr/payroll.routes').periods);
-scoped.use('/payslips', require('../modules/hr/payroll.routes').slips);
+scoped.use('/payroll-periods', requireFeature('payroll'), require('../modules/hr/payroll.routes').periods);
+scoped.use('/payslips', requireFeature('payroll'), require('../modules/hr/payroll.routes').slips);
 scoped.use('/hr', require('../modules/hr/hrStats.routes'));
 scoped.use('/maintenance-categories', require('../modules/maintenance/categories.routes'));
 scoped.use('/assets', require('../modules/maintenance/assets.routes'));
@@ -57,10 +60,10 @@ scoped.use('/maintenance-plans', require('../modules/maintenance/plans.routes'))
 scoped.use('/maintenance-requests', require('../modules/maintenance/requests.routes'));
 scoped.use('/work-orders', require('../modules/maintenance/workOrders.routes'));
 scoped.use('/maintenance', require('../modules/maintenance/stats.routes'));
-scoped.use('/governing-body', require('../modules/assemblies/governingBody.routes'));
-scoped.use('/assembly-decisions', require('../modules/assemblies/decisions.routes'));
-scoped.use('/votings', require('../modules/assemblies/votings.routes'));
-scoped.use('/assemblies', require('../modules/assemblies/assemblies.routes'));   // /maintenance/stats y /maintenance/alerts
+scoped.use('/governing-body', requireFeature('assemblies'), require('../modules/assemblies/governingBody.routes'));
+scoped.use('/assembly-decisions', requireFeature('assemblies'), require('../modules/assemblies/decisions.routes'));
+scoped.use('/votings', requireFeature('assemblies'), require('../modules/assemblies/votings.routes'));
+scoped.use('/assemblies', requireFeature('assemblies'), require('../modules/assemblies/assemblies.routes'));
 api.use('/', scoped);
 
 module.exports = api;

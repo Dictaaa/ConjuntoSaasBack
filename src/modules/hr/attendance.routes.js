@@ -16,6 +16,7 @@ const list = z.object({ page: z.coerce.number().int().min(1).optional(), limit: 
 const r = express.Router();
 r.get('/summary', authorize('employees.update'), validate({ query: z.object({ from: date, to: date, employeeId: uuid.optional() }) }), route(async (req) => ok(await svc.summary(req.ctx, req.query))));
 r.get('/', authorize('attendance.view'), validate({ query: list }), route(async (req) => { const { rows, meta } = await svc.list(req.ctx, { limit: 100, ...req.query }); return ok(rows, meta); }));
+r.get('/:id', authorize('attendance.view'), validate({ params: idParams }), route(async (req) => ok(await svc.getById(req.ctx, req.params.id))));   // el empleado solo ve los suyos (baseWhere)
 r.post('/check-in', authorize('attendance.create'), validate({ body: mark }), route(async (req) => created(await svc.checkIn(req.ctx, req.body))));
 r.post('/check-out', authorize('attendance.create'), validate({ body: mark }), route(async (req) => ok(await svc.checkOut(req.ctx, req.body))));
 r.patch('/:id', authorize('employees.update'), validate({ params: idParams, body: adjust }), route(async (req) => ok(await svc.adjust(req.ctx, req.params.id, req.body))));

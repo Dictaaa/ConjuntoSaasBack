@@ -16,6 +16,7 @@ const hr = authorize('employees.update');
 
 const r = express.Router();
 r.get('/', authorize('attendance.view'), validate({ query: list }), route(async (req) => { const { rows, meta } = await svc.list(req.ctx, req.query); return ok(rows, meta); }));
+r.get('/:id', authorize('attendance.view'), validate({ params: idParams }), route(async (req) => ok(await svc.getById(req.ctx, req.params.id))));   // el empleado solo ve los suyos (baseWhere)
 r.post('/', authorize('attendance.create'), validate({ body: create }), route(async (req) => created(await svc.request(req.ctx, req.body))));
 r.post('/:id/approve', hr, validate({ params: idParams }), route(async (req) => ok(await svc.approve(req.ctx, req.params.id))));
 r.post('/:id/reject', hr, validate({ params: idParams, body: z.object({ reason: z.string().trim().min(3).max(500) }).strict() }), route(async (req) => ok(await svc.reject(req.ctx, req.params.id, req.body.reason))));

@@ -27,11 +27,12 @@ module.exports = {
   reason: z.object({ reason: z.string().trim().min(3).max(500) }).strict(),
   query: z.object({ status: z.enum(A.status.type.values).optional(), assemblyType: z.enum(OWNER_TYPES).optional(), fiscalYear: z.coerce.number().int().optional() }),
 
-  attendance: z.object({ unitId: uuid, attendeePersonId: uuid, attendanceType: z.enum(AssemblyAttendance.rawAttributes.attendanceType.type.values).default('owner'), proxyId: uuid.nullable().optional(), isVirtual: z.boolean().default(false) }).strict(),
+  attendance: z.object({ unitId: uuid, attendeePersonId: uuid.optional(),   // el propietario que se registra a sí mismo puede omitirlo
+    attendanceType: z.enum(AssemblyAttendance.rawAttributes.attendanceType.type.values).default('owner'), proxyId: uuid.nullable().optional(), isVirtual: z.boolean().default(false) }).strict(),
   votingRight: z.object({ hasVotingRight: z.boolean(), reason: z.string().trim().min(5).max(255) }).strict(),
   attendanceParams: z.object({ id: uuid, attId: uuid }),
 
-  proxy: z.object({ unitId: uuid, grantorPersonId: uuid.optional(), proxyPersonId: uuid, validUntil: date.nullable().optional(), documentId: uuid.nullable().optional() }).strict(),
+  proxy: z.object({ unitId: uuid, grantorPersonId: uuid.optional(), proxyPersonId: uuid.optional(), proxyDocumentNumber: z.string().trim().min(3).max(30).optional(), validUntil: date.nullable().optional(), documentId: uuid.nullable().optional() }).strict(),
   proxyParams: z.object({ id: uuid, proxyId: uuid }),
 
   voting: z.object({
