@@ -23,6 +23,7 @@ scoped.use('/roles', require('../modules/users/roles.routes'));
 scoped.use('/memberships', require('../modules/users/memberships.routes'));   // usuarios del conjunto
 scoped.use('/units', require('../modules/properties/units.routes'));
 scoped.use('/floors', require('../modules/properties/floors.routes'));
+scoped.use('/map', requireFeature('map_builder'), require('../modules/map/map.routes'));   // planos interactivos del conjunto
 scoped.use('/buildings', require('../modules/properties/buildings.routes'));
 scoped.use('/persons', require('../modules/people/persons.routes'));
 scoped.use('/invoices', require('../modules/finance/invoices.routes'));

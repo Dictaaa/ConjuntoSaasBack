@@ -48,7 +48,7 @@ function fileName(req) {
 }
 
 const r = express.Router();
-r.post('/', authorize('documents.create', 'documents.update'),
+r.post('/', authorize('documents.create', 'documents.update', 'map.create', 'map.update'),
   express.raw({ type: () => true, limit: `${env.UPLOAD_MAX_MB}mb` }),
   route(async (req) => {
     const { ctx } = req;
