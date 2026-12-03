@@ -55,7 +55,8 @@ const element = z.object({
   rotationDeg: n(-360, 360).default(0),
   geometry: z.object({ points: z.array(point).min(2).max(500) }).nullable().optional(),
   zIndex: z.coerce.number().int().min(-1000).max(1000).default(0),
-  style: z.object({ fill: z.string().max(30).optional(), stroke: z.string().max(30).optional(), icon: z.string().max(40).optional(),
+  // shape: variante de dibujo (elipse sobre un rect, árbol sobre un círculo); no cambia la geometría guardada
+  style: z.object({ shape: z.enum(['ellipse', 'tree']).optional(), fill: z.string().max(30).optional(), stroke: z.string().max(30).optional(), icon: z.string().max(40).optional(),
     opacity: n(0, 1).optional(), fontSize: n(4, 200).optional() }).strict().default({}),
   isVisible: z.boolean().default(true),
   isClickable: z.boolean().default(true),
