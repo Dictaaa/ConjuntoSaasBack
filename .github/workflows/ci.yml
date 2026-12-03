@@ -24,5 +24,7 @@ jobs:
       - run: npm ci
       - name: Sintaxis de todos los archivos
         run: find src scripts tests -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Pruebas puras (sin base de datos)
+        run: node --test tests/subscription.test.js
       - name: Carga de módulos y rutas
         run: node -e "require('./src/routes/index'); console.log('rutas OK')"

@@ -13,16 +13,18 @@ const repo = require('../modules/auth/auth.repository');
 const { permissionsForMemberships } = require('../modules/auth/permissions.service');
 const TtlCache = require('../core/cache');
 const { BadRequest, Forbidden, NotFound, PaymentRequired } = require('../core/errors');
+const subscription = require('../core/subscription');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const complexCache = new TtlCache(30_000);
-const LIVE_SUBSCRIPTION = ['trialing', 'active', 'past_due'];
 
 const loadComplex = (id) => complexCache.wrap(id, async () => (await adminQuery(
   `SELECT c.id, c.company_id, c.status, c.timezone,
-          (SELECT s.status FROM subscriptions s WHERE s.company_id = c.company_id AND s.deleted_at IS NULL
-            ORDER BY s.created_at DESC LIMIT 1) AS subscription_status
-     FROM complexes c WHERE c.id = :id AND c.deleted_at IS NULL`, { id }))[0] || null);
+          s.status AS sub_status, s.trial_ends_at, s.current_period_end, s.cancel_at_period_end
+     FROM complexes c
+     LEFT JOIN LATERAL (SELECT status, trial_ends_at, current_period_end, cancel_at_period_end FROM subscriptions
+        WHERE company_id = c.company_id AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1) s ON true
+    WHERE c.id = :id AND c.deleted_at IS NULL`, { id }))[0] || null);
 
 module.exports = async (req, _res, next) => {
   try {
@@ -43,7 +45,11 @@ module.exports = async (req, _res, next) => {
     const isPlatformAdmin = user.is_platform_admin === true;
     if (!ms.length && !isPlatformAdmin) throw Forbidden('No perteneces a este conjunto', 'NO_MEMBERSHIP');
     if (!['active', 'onboarding'].includes(complex.status) && !isPlatformAdmin) throw Forbidden('Conjunto inactivo', 'COMPLEX_INACTIVE');
-    if (req.method !== 'GET' && !isPlatformAdmin && !LIVE_SUBSCRIPTION.includes(complex.subscription_status)) throw PaymentRequired();
+    // Suscripción sin servicio (estado o fechas, con días de gracia): solo lectura
+    const sub = complex.sub_status ? {
+      status: complex.sub_status, trialEndsAt: complex.trial_ends_at, currentPeriodEnd: complex.current_period_end, cancelAtPeriodEnd: complex.cancel_at_period_end,
+    } : null;
+    if (req.method !== 'GET' && !isPlatformAdmin && !subscription.isLive(sub)) throw PaymentRequired();
 
     req.ctx = {
       userId: user.id, complexId, companyId: complex.company_id, isPlatformAdmin,

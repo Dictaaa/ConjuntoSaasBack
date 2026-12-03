@@ -1,5 +1,6 @@
 'use strict';
 const { adminQuery } = require('../config/database');
+const { liveSql } = require('../core/subscription');
 const { runInTenant } = require('../core/transaction');
 const logger = require('../config/logger');
 const interest = require('../modules/finance/interest.service');
@@ -14,7 +15,7 @@ async function run() {
     `SELECT c.id, c.company_id, c.timezone FROM complexes c
        JOIN billing_settings b ON b.complex_id = c.id AND b.deleted_at IS NULL AND b.interest_enabled
       WHERE c.deleted_at IS NULL AND c.status = 'active'
-        AND EXISTS (SELECT 1 FROM subscriptions s WHERE s.company_id = c.company_id AND s.deleted_at IS NULL AND s.status IN ('trialing','active','past_due'))`);
+        AND EXISTS (SELECT 1 FROM subscriptions s WHERE s.company_id = c.company_id AND s.deleted_at IS NULL AND ${liveSql('s')})`);
   for (const c of complexes) {
     try {
       const r = await runForComplex(c);

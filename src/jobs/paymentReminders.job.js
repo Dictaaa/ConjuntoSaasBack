@@ -1,5 +1,6 @@
 'use strict';
 const { Op } = require('sequelize');
+const { liveSql } = require('../core/subscription');
 const { adminQuery } = require('../config/database');
 const { runInTenant } = require('../core/transaction');
 const { localParts, addDays } = require('../core/tz');
@@ -39,7 +40,7 @@ const runForComplex = (c, opts = {}) => runInTenant({ complexId: c.id, companyId
 async function run() {
   const rows = await adminQuery(`SELECT c.id, c.company_id, c.timezone FROM complexes c JOIN billing_settings b ON b.complex_id = c.id AND b.deleted_at IS NULL
     WHERE c.deleted_at IS NULL AND c.status = 'active' AND cardinality(b.reminder_days_before_due) > 0
-      AND EXISTS (SELECT 1 FROM subscriptions s WHERE s.company_id = c.company_id AND s.deleted_at IS NULL AND s.status IN ('trialing','active','past_due'))`);
+      AND EXISTS (SELECT 1 FROM subscriptions s WHERE s.company_id = c.company_id AND s.deleted_at IS NULL AND ${liveSql('s')})`);
   for (const c of rows) { try { await runForComplex(c); } catch (err) { logger.error({ err, complexId: c.id }, 'payment reminders failed'); } }
 }
 module.exports = { name: 'paymentReminders', everyMs: 6 * 60 * 60 * 1000, run, runForComplex };

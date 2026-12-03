@@ -1,5 +1,6 @@
 'use strict';
 const { Op } = require('sequelize');
+const { liveSql } = require('../core/subscription');
 const { adminQuery } = require('../config/database');
 const { runInTenant } = require('../core/transaction');
 const { localParts } = require('../core/tz');
@@ -27,7 +28,7 @@ const runForComplex = (c, opts = {}) => {
 async function run() {
   const rows = await adminQuery(`SELECT c.id, c.company_id, c.timezone FROM complexes c WHERE c.deleted_at IS NULL AND c.status = 'active'
       AND EXISTS (SELECT 1 FROM maintenance_plans p WHERE p.complex_id = c.id AND p.is_active AND p.deleted_at IS NULL)
-      AND EXISTS (SELECT 1 FROM subscriptions s WHERE s.company_id = c.company_id AND s.deleted_at IS NULL AND s.status IN ('trialing','active','past_due'))`);
+      AND EXISTS (SELECT 1 FROM subscriptions s WHERE s.company_id = c.company_id AND s.deleted_at IS NULL AND ${liveSql('s')})`);
   for (const c of rows) { try { await runForComplex(c); } catch (err) { logger.error({ err, complexId: c.id }, 'preventive generation failed'); } }
 }
 module.exports = { name: 'generatePreventiveOrders', everyMs: 6 * 60 * 60 * 1000, run, runForComplex };

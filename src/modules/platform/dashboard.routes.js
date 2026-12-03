@@ -7,6 +7,7 @@ const express = require('express');
 const { route, ok } = require('../../core/http');
 const db = require('./platform.db');
 const { MONTHLY_SQL } = require('./subscriptions.service');
+const { liveSql, serviceEndSql } = require('../../core/subscription');
 
 const CURRENT = `WITH cur AS (
   SELECT DISTINCT ON (s.company_id) s.*, mc.legal_name, mc.trade_name FROM subscriptions s
@@ -27,12 +28,17 @@ r.get('/', route(async () => {
     db.select(`${CURRENT} SELECT status, count(*)::int AS n FROM cur s GROUP BY status`),
     db.select(`${CURRENT} SELECT COALESCE(sum(${MONTHLY_SQL()}) FILTER (WHERE s.status IN ('active','past_due')), 0) AS mrr,
         COALESCE(sum(${MONTHLY_SQL()}) FILTER (WHERE s.status = 'past_due'), 0) AS at_risk,
-        count(*) FILTER (WHERE s.status = 'active' AND s.current_period_end < now() + interval '7 days')::int AS renewing_soon FROM cur s`),
+        count(*) FILTER (WHERE s.status = 'active' AND s.current_period_end >= now() AND s.current_period_end < now() + interval '7 days')::int AS renewing_soon,
+        count(*) FILTER (WHERE s.status IN ('active','past_due') AND s.current_period_end < now() AND ${liveSql('s')})::int AS in_grace,
+        count(*) FILTER (WHERE s.status IN ('trialing','active','past_due') AND NOT ${liveSql('s')})::int AS without_service FROM cur s`),
     db.select(`${CURRENT} SELECT p.name AS plan, count(*)::int AS n, COALESCE(sum(${MONTHLY_SQL()}), 0) AS mrr FROM cur s JOIN plans p ON p.id = s.plan_id
         WHERE s.status IN ('trialing','active','past_due') GROUP BY p.name, p.sort_order ORDER BY p.sort_order`),
-    db.select(`${CURRENT} SELECT s.id, s.status, s.trial_ends_at, s.current_period_end, COALESCE(s.trade_name, s.legal_name) AS company FROM cur s
-        WHERE (s.status = 'trialing' AND s.trial_ends_at < now() + interval '7 days') OR s.status = 'past_due'
-        ORDER BY COALESCE(s.trial_ends_at, s.current_period_end) NULLS LAST LIMIT 8`),
+    // Pruebas por vencer, en mora, en días de gracia o ya sin servicio por fechas (siguen con estado vigente)
+    db.select(`${CURRENT} SELECT s.id, s.status, s.trial_ends_at, s.current_period_end, ${serviceEndSql('s')} AS service_ends_at, ${liveSql('s')} AS live,
+        COALESCE(s.trade_name, s.legal_name) AS company FROM cur s
+        WHERE s.status IN ('trialing','active','past_due') AND ((s.status = 'trialing' AND s.trial_ends_at < now() + interval '7 days')
+           OR s.status = 'past_due' OR s.current_period_end < now())
+        ORDER BY ${liveSql('s')} ASC, ${serviceEndSql('s')} ASC NULLS LAST LIMIT 10`),
     db.select(`SELECT c.id, c.name, c.status, c.created_at, COALESCE(mc.trade_name, mc.legal_name) AS company
         FROM complexes c JOIN management_companies mc ON mc.id = c.company_id WHERE c.deleted_at IS NULL ORDER BY c.created_at DESC LIMIT 5`),
   ]);
@@ -44,7 +50,7 @@ r.get('/', route(async () => {
         complexes: sum(cx), complexesActive: cx.active || 0, complexesOnboarding: cx.onboarding || 0, units: units.n },
       revenue: { mrr: Number(revenue.mrr), arr: Number(revenue.mrr) * 12, atRisk: Number(revenue.atRisk), byPlan },
       subscriptions: { active: su.active || 0, trialing: su.trialing || 0, pastDue: su.past_due || 0, suspended: su.suspended || 0,
-        canceled: (su.canceled || 0) + (su.expired || 0), renewingSoon: revenue.renewingSoon },
+        canceled: (su.canceled || 0) + (su.expired || 0), renewingSoon: revenue.renewingSoon, inGrace: revenue.inGrace, withoutService: revenue.withoutService },
       attention: { items: attention },
       recent: { items: recent },
       users,

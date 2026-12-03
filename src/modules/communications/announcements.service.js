@@ -1,7 +1,13 @@
 'use strict';
 const { Op, QueryTypes } = require('sequelize');
 const BaseService = require('../../core/BaseService');
-const { Conflict, NotFound, Unprocessable } = require('../../core/errors');
+const { Conflict, Forbidden, NotFound, Unprocessable } = require('../../core/errors');
+const { hasFeature } = require('../../middlewares/requireFeature');
+
+/** Enviar por WhatsApp exige que el plan lo incluya. */
+async function assertChannels(ctx, dto) {
+  if (dto.sendWhatsapp === true && !(await hasFeature(ctx, 'whatsapp'))) throw Forbidden('Tu plan no incluye notificaciones por WhatsApp', 'FEATURE_NOT_IN_PLAN');
+}
 const { fanOut } = require('./notify');
 const { resolvePersonIds } = require('./audience');
 const { sequelize, Announcement, AnnouncementTarget, AnnouncementRecipient, Notification, Person, Building, Floor, Unit, Role } = require('../../models');
@@ -48,6 +54,7 @@ class AnnouncementsService extends BaseService {
 
   async create(ctx, dto) {
     const { targets = [], ...data } = dto;
+    await assertChannels(ctx, data);
     await this.checkTargets(ctx, targets);
     const row = await Announcement.create({ ...data, complexId: ctx.complexId, status: 'draft' });
     await this.setTargets(ctx, row.id, data.audienceType && data.audienceType !== 'all' ? targets : []);
@@ -57,6 +64,7 @@ class AnnouncementsService extends BaseService {
     const row = await this.findOrFail(ctx, id);
     if (!['draft', 'scheduled'].includes(row.status)) throw Conflict('Solo se editan comunicados en borrador o programados', 'NOT_EDITABLE');
     const { targets, ...data } = dto;
+    await assertChannels(ctx, data);
     if (targets) { await this.checkTargets(ctx, targets); await this.setTargets(ctx, id, targets); }
     await row.update(data);
     return this.getById(ctx, id);

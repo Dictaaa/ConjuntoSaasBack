@@ -9,12 +9,12 @@ const { adminQuery } = require('../../config/database');
 const TtlCache = require('../../core/cache');
 const { ok, route } = require('../../core/http');
 
-const LIVE_SUBSCRIPTION = ['trialing', 'active', 'past_due']; // mismo criterio que tenant y requireFeature
+const subscription = require('../../core/subscription'); // mismo criterio que tenant y requireFeature
 const cache = new TtlCache(60_000);
 
 const planOf = (companyId) => cache.wrap(companyId, async () => {
   const sub = (await adminQuery(
-    `SELECT s.status, s.trial_ends_at, s.current_period_end, p.id AS plan_id, p.code AS plan_code, p.name AS plan_name
+    `SELECT s.status, s.trial_ends_at, s.current_period_end, s.cancel_at_period_end, p.id AS plan_id, p.code AS plan_code, p.name AS plan_name
        FROM subscriptions s JOIN plans p ON p.id = s.plan_id
       WHERE s.company_id = :companyId AND s.deleted_at IS NULL
       ORDER BY s.created_at DESC LIMIT 1`, { companyId }))[0] || null;
@@ -29,7 +29,8 @@ const r = express.Router();
 r.get('/', route(async (req) => {
   const c = req.ctx;
   const { sub, features } = await planOf(c.companyId);
-  const isLive = !!sub && LIVE_SUBSCRIPTION.includes(sub.status);
+  const live = subscription.liveness(sub);
+  const { isLive } = live;
   return ok({
     complexId: c.complexId,
     companyId: c.companyId,
@@ -40,6 +41,7 @@ r.get('/', route(async (req) => {
     subscription: sub ? {
       status: sub.status, isLive, planCode: sub.plan_code, planName: sub.plan_name,
       trialEndsAt: sub.trial_ends_at, currentPeriodEnd: sub.current_period_end,
+      serviceEndsAt: live.serviceEndsAt, inGrace: live.inGrace, daysLeft: live.daysLeft, graceDays: subscription.GRACE_DAYS,
     } : null,
     features: Object.fromEntries(features.map((f) => [f.feature_key, { enabled: isLive && f.is_enabled === true, limit: f.limit_value }])),
   });

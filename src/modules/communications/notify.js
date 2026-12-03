@@ -2,6 +2,10 @@
 /** Notificaciones: crea filas por persona y canal respetando preferencias y datos de contacto. La entrega real la hace el despachador. */
 const { Op } = require('sequelize');
 const { Person, Notification, NotificationPreference, NotificationTemplate, PushDevice } = require('../../models');
+const { hasFeature } = require('../../middlewares/requireFeature');
+
+/** Canales que dependen del plan contratado (feature_key). Si el plan no los incluye, no se generan. */
+const PLAN_CHANNELS = { whatsapp: 'whatsapp' };
 
 const render = (tpl, vars = {}) => String(tpl ?? '').replace(/\{\{\s*(\w+)\s*\}\}/g, (_, k) => (vars[k] ?? ''));
 
@@ -16,13 +20,20 @@ async function getTemplate(ctx, code, channel = 'in_app', language = 'es') {
  * - in_app: siempre (salvo preferencia desactivada). email/whatsapp/sms: requieren dato de contacto. push: requiere dispositivo activo.
  * - type 'emergency' ignora las preferencias del usuario.
  * - Con dedupeKey no se repite la notificación (persona + canal).
+ * - WhatsApp solo si el plan de la empresa lo incluye (si no, se omite y se cuenta en skipped).
  * Devuelve { persons, created:{canal:n}, skipped:{canal:n} }.
  */
 async function fanOut(ctx, o) {
   const out = { persons: 0, created: {}, skipped: {} };
   const ids = [...new Set((o.personIds || []).filter(Boolean))];
   if (!ids.length) return out;
-  const channels = o.channels || ['in_app'];
+  const requested = o.channels || ['in_app'];
+  const channels = [];
+  for (const ch of requested) {
+    // Manda el plan de la empresa, no quién envía (los trabajos programados actúan como superadministrador)
+    if (PLAN_CHANNELS[ch] && !(await hasFeature({ ...ctx, isPlatformAdmin: false }, PLAN_CHANNELS[ch]))) out.skipped[ch] = ids.length;
+    else channels.push(ch);
+  }
   const persons = await Person.findAll({ where: { id: ids, complexId: ctx.complexId, isActive: true }, attributes: ['id', 'userId', 'email', 'mobile', 'whatsapp'] });
   out.persons = persons.length;
   const userIds = persons.map((p) => p.userId).filter(Boolean);

@@ -1,12 +1,14 @@
 'use strict';
 const { adminQuery } = require('../config/database');
 const { runInTenant } = require('../core/transaction');
+const { liveSql } = require('../core/subscription');
 const logger = require('../config/logger');
 
 /** Cada minuto: publica los comunicados programados cuya hora (scheduled_for) ya llegó. */
 async function run() {
   const due = await adminQuery(`SELECT a.id, a.complex_id, a.published_by, c.company_id FROM announcements a JOIN complexes c ON c.id = a.complex_id
-                                 WHERE a.status = 'scheduled' AND a.scheduled_for <= now() AND a.deleted_at IS NULL AND c.deleted_at IS NULL`);
+                                 WHERE a.status = 'scheduled' AND a.scheduled_for <= now() AND a.deleted_at IS NULL AND c.deleted_at IS NULL
+                                   AND EXISTS (SELECT 1 FROM subscriptions s WHERE s.company_id = c.company_id AND s.deleted_at IS NULL AND ${liveSql('s')})`);
   const svc = require('../modules/communications/announcements.service'); // carga perezosa: evita ciclos al arrancar
   for (const a of due) {
     // contexto de sistema: el job actúa con los permisos del propio sistema, no de un usuario

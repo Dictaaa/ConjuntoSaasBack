@@ -13,8 +13,8 @@
  */
 const { adminQuery } = require('../config/database');
 const { Conflict } = require('./errors');
+const { liveSql } = require('./subscription');
 
-const LIVE_SUBSCRIPTION = ['trialing', 'active', 'past_due'];
 /** Roles que no consumen cupo de usuarios: los habitantes del conjunto. */
 const COMMUNITY_ROLES = ['resident', 'owner'];
 const MB = 1024 * 1024;
@@ -43,8 +43,8 @@ async function planOf(companyId) {
   const [p] = await adminQuery(`SELECT p.id, p.code, p.name, p.max_complexes AS "maxComplexes", p.max_units AS "maxUnits", p.max_users AS "maxUsers",
       p.max_storage_mb AS "maxStorageMb", s.status AS "subscriptionStatus"
       FROM subscriptions s JOIN plans p ON p.id = s.plan_id
-     WHERE s.company_id = :companyId AND s.deleted_at IS NULL AND s.status IN (:live)
-     ORDER BY s.created_at DESC LIMIT 1`, { companyId, live: LIVE_SUBSCRIPTION });
+     WHERE s.company_id = :companyId AND s.deleted_at IS NULL AND ${liveSql('s')}
+     ORDER BY s.created_at DESC LIMIT 1`, { companyId });
   return p || null;
 }
 
