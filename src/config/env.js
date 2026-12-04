@@ -29,6 +29,9 @@ const schema = z.object({
   SUPABASE_URL: blank(z.string().url().optional()),
   SUPABASE_SERVICE_KEY: blank(z.string().optional()),
   UPLOAD_MAX_MB: z.coerce.number().min(1).max(100).default(20),
+  // Asistente virtual: sin clave responde solo el bot de reglas. El modelo se puede cambiar sin tocar código.
+  GEMINI_API_KEY: blank(z.string().optional()),
+  GEMINI_MODEL: z.string().default('gemini-flash-latest'),
 }).superRefine((v, c) => {
   if (v.STORAGE_DRIVER === 'supabase' && (!v.SUPABASE_URL || !v.SUPABASE_SERVICE_KEY)) {
     c.addIssue({ code: 'custom', path: ['SUPABASE_URL'], message: 'STORAGE_DRIVER=supabase exige SUPABASE_URL y SUPABASE_SERVICE_KEY' });

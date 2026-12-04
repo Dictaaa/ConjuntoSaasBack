@@ -17,7 +17,8 @@ api.use('/platform', authenticate, require('../modules/platform/platformOnly'), 
 const scoped = express.Router();
 scoped.use(authenticate, tenant);
 scoped.use('/context', require('../modules/auth/context.routes'));   // permisos + plan del conjunto activo (para el front)
-scoped.use('/me', require('../modules/me/me.routes'));                // lo del usuario: sus viviendas
+scoped.use('/me', require('../modules/me/me.routes'));
+scoped.use('/assistant', require('../modules/assistant/assistant.routes'));   // asistente virtual (Gemini + bot de reglas)                // lo del usuario: sus viviendas
 scoped.use('/dashboard', require('../modules/dashboard/dashboard.routes'));   // inicio de la administración y del portal
 scoped.use('/permissions', require('../modules/users/permissions.routes'));   // catálogo para armar roles
 scoped.use('/roles', require('../modules/users/roles.routes'));
