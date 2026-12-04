@@ -40,7 +40,7 @@ const updateBody = base.partial().extend({ slug: slug.optional() }).strict();
 const listQuery = z.object({ page: z.coerce.number().optional(), limit: z.coerce.number().optional(), sort: z.string().max(60).optional(),
   search: z.string().max(100).optional(), status: z.enum(TENANT_STATUSES).optional() });
 
-const SORT = { legalName: 'mc.legal_name', createdAt: 'mc.created_at', status: 'mc.status', complexCount: 'complex_count' };
+const SORT = { legalName: 'mc.legal_name', createdAt: 'mc.created_at', status: 'mc.status', complexCount: 'complex_count', monthlyValue: 'monthly_value' };
 const nameOf = (c) => c.tradeName || c.legalName;
 
 async function findCompany(id, t = null) {
@@ -74,16 +74,23 @@ r.get('/', validate({ query: listQuery }), route(async (req) => {
   const rows = await db.select(`
     SELECT mc.id, mc.slug, mc.legal_name, mc.trade_name, mc.tax_id_type, mc.tax_id, mc.tax_id_dv, mc.email, mc.phone, mc.status, mc.created_at,
            (SELECT count(*)::int FROM complexes c WHERE c.company_id = mc.id AND c.deleted_at IS NULL) AS complex_count,
-           cur.id AS subscription_id, cur.status AS subscription_status, p.name AS plan_name, count(*) OVER()::int AS total
+           cur.id AS subscription_id, cur.status AS subscription_status, cur.billing_cycle, cur.monthly_value,
+           p.name AS plan_name, p.price_monthly AS plan_price_monthly, count(*) OVER()::int AS total
       FROM management_companies mc
-      LEFT JOIN LATERAL (SELECT s.id, s.status, s.plan_id FROM subscriptions s WHERE s.company_id = mc.id AND s.deleted_at IS NULL
+      LEFT JOIN LATERAL (SELECT s.id, s.status, s.plan_id, s.billing_cycle, ${subs.MONTHLY_SQL()} AS monthly_value
+                           FROM subscriptions s WHERE s.company_id = mc.id AND s.deleted_at IS NULL
                           ORDER BY s.created_at DESC LIMIT 1) cur ON true
       LEFT JOIN plans p ON p.id = cur.plan_id
      WHERE ${where.join(' AND ')} ORDER BY ${p.order} LIMIT :limit OFFSET :offset`,
   { status: q.status ?? null, like: db.like(q.search ?? ''), limit: p.limit, offset: p.offset });
   const { rows: data, meta } = db.pageResult(rows, p);
-  return ok(data.map(({ subscriptionId, subscriptionStatus, planName, ...c }) => ({
-    ...c, displayName: nameOf(c), subscription: subscriptionId ? { id: subscriptionId, status: subscriptionStatus, planName } : null,
+  const num = (v) => (v === null || v === undefined ? null : Number(v));
+  // monthlyValue: lo que paga la empresa al mes (precio de su suscripción con descuento); planPriceMonthly: precio de lista del plan.
+  return ok(data.map(({ subscriptionId, subscriptionStatus, billingCycle, monthlyValue, planName, planPriceMonthly, ...c }) => ({
+    ...c, displayName: nameOf(c),
+    subscription: subscriptionId
+      ? { id: subscriptionId, status: subscriptionStatus, planName, billingCycle, monthlyValue: num(monthlyValue), planPriceMonthly: num(planPriceMonthly) }
+      : null,
   })), meta);
 }));
 
