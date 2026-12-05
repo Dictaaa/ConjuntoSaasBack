@@ -17,7 +17,12 @@ function normalize(err) {
     '22P02': [400, 'BAD_FORMAT', 'Formato de dato inválido'],
     'P0001': [422, 'BUSINESS_RULE', pg && pg.message], // RAISE EXCEPTION de triggers/funciones (ej. asiento descuadrado)
   };
-  if (code && map[code]) return new AppError(map[code][0], map[code][1], map[code][2], pg.constraint ? { constraint: pg.constraint } : undefined);
+  if (code && map[code]) {
+    const e = new AppError(map[code][0], map[code][1], map[code][2], pg.constraint ? { constraint: pg.constraint } : undefined);
+    // Permisos de base de datos (RLS o GRANT faltante): el detalle no va al cliente, pero sí al log para diagnosticarlo.
+    if (code === '42501') e.dbMessage = pg.message;
+    return e;
+  }
   if (err.name === 'SequelizeValidationError') {
     return new AppError(422, 'VALIDATION_ERROR', 'Datos inválidos', err.errors.map((e) => ({ field: e.path, message: e.message })));
   }
@@ -30,6 +35,7 @@ function normalize(err) {
 module.exports = (err, req, res, _next) => {
   const e = normalize(err);
   if (!e) req.log ? req.log.error({ err }, 'unhandled error') : logger.error({ err }, 'unhandled error');
+  else if (e.dbMessage) (req.log || logger).warn({ code: e.code, dbMessage: e.dbMessage, method: req.method, url: req.originalUrl }, 'database permission denied');
   const status = e ? e.status : 500;
   res.status(status).json({ error: {
     code: e ? e.code : 'INTERNAL_ERROR',

@@ -155,11 +155,10 @@ r.post('/', authorize('users.invite', 'users.create'), validate({ body: inviteBo
   // Solo quien no tiene contraseña necesita el enlace; a los demás les basta entrar y escoger el conjunto.
   const name = await complexName(ctx);
   const invitationSent = user.status === 'pending' || !user.passwordHash;
-  if (invitationSent) await sendInvitation(user, name);
-  else await sendAccessNotice(user, name);
+  const emailSent = invitationSent ? await sendInvitation(user, name) : await sendAccessNotice(user, name);
 
   clearPermissionCache();
-  return created({ ...(await detail(ctx, m.id)), invitationSent });
+  return created({ ...(await detail(ctx, m.id)), invitationSent, emailSent });
 }));
 
 r.patch('/:id', authorize('users.update'), validate({ params: idParams, body: updateBody }), route(async (req) => {

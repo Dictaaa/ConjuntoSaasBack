@@ -34,6 +34,10 @@ const { explainDbError } = require('../src/config/dbHints');
     `ALTER ROLE ${id} SET search_path = public, extensions`,                         // las extensiones (citext, pg_trgm...) pueden vivir en el esquema "extensions"
   ];
   for (const q of sql) await c.query(q);
+  // En Supabase las extensiones (citext del correo, pg_trgm...) viven en el esquema "extensions": sin USAGE, cualquier
+  // consulta que compare un correo (ej. invitar un usuario) falla con "permission denied for schema extensions".
+  const extSchemas = (await c.query(`SELECT DISTINCT n.nspname FROM pg_extension e JOIN pg_namespace n ON n.oid = e.extnamespace WHERE n.nspname NOT IN ('public', 'pg_catalog')`)).rows;
+  for (const { nspname } of extSchemas) await c.query(`GRANT USAGE ON SCHEMA ${c.escapeIdentifier(nspname)} TO ${id}`);
   console.log('✓ Permisos otorgados');
 
   // Supabase expone el esquema public por una API REST pública con los roles anon/authenticated: se les quita todo.

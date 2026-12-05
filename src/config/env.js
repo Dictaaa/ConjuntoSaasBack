@@ -32,6 +32,11 @@ const schema = z.object({
   // Asistente virtual: sin clave responde solo el bot de reglas. El modelo se puede cambiar sin tocar código.
   GEMINI_API_KEY: blank(z.string().optional()),
   GEMINI_MODEL: z.string().default('gemini-flash-latest'),
+  // Correo (Resend). Sin clave no se envía nada: en desarrollo se registra en el log. El remitente debe ser de un
+  // dominio verificado en Resend (habirah.com lo está); onboarding@resend.dev solo llega al dueño de la cuenta.
+  RESEND_API_KEY: blank(z.string().optional()),
+  MAIL_FROM: z.string().default('Habirah <no-reply@habirah.com>'),
+  MAIL_REPLY_TO: blank(z.string().email().optional()),
 }).superRefine((v, c) => {
   if (v.STORAGE_DRIVER === 'supabase' && (!v.SUPABASE_URL || !v.SUPABASE_SERVICE_KEY)) {
     c.addIssue({ code: 'custom', path: ['SUPABASE_URL'], message: 'STORAGE_DRIVER=supabase exige SUPABASE_URL y SUPABASE_SERVICE_KEY' });

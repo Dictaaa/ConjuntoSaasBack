@@ -1,5 +1,6 @@
 'use strict';
 const bcrypt = require('bcryptjs');
+const { appLink } = require('../../core/appLink');
 const { authenticator } = require('otplib');
 const env = require('../../config/env');
 const repo = require('./auth.repository');
@@ -99,7 +100,10 @@ async function forgotPassword(email) {
   const token = randomToken(32);
   await repo.saveToken({ userId: user.id, type: 'password_reset', tokenHash: sha256(token), minutes: 60 });
   await sendMail({ to: user.email, subject: 'Restablecer contraseña',
-    text: `Restablece tu contraseña (vence en 1 hora): ${env.APP_URL}/reset-password?token=${token}` });
+    text: `Hola ${user.first_name || user.firstName || ''}:
+
+Recibimos una solicitud para restablecer tu contraseña de Habirah. El enlace vence en 1 hora. Si no fuiste tú, ignora este correo.`,
+    action: { label: 'Restablecer contraseña', url: appLink('/reset-password', { token }) } });
 }
 
 /** Sirve para restablecer la contraseña y para aceptar una invitación: en ambos casos el correo queda comprobado y la cuenta pendiente se activa. */
