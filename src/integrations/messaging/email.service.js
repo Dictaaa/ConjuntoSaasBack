@@ -8,6 +8,7 @@
  */
 const env = require('../../config/env');
 const logger = require('../../config/logger');
+const { AppError } = require('../../core/errors');
 
 const RESEND_URL = 'https://api.resend.com/emails';
 const TIMEOUT_MS = 10_000;
@@ -62,9 +63,7 @@ async function sendMail({ to, subject, text, html, action }) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     logger.error({ to, subject, status: res.status, error: data?.message || data?.name }, '[mail] Resend rechazó el correo');
-    const err = new Error(`No se pudo enviar el correo: ${data?.message || res.status}`);
-    err.status = 502;
-    throw err;
+    throw new AppError(502, 'MAIL_FAILED', 'No se pudo enviar el correo. Intenta de nuevo más tarde.');
   }
   logger.info({ to, subject, id: data.id }, '[mail] enviado');
   return { sent: true, id: data.id };

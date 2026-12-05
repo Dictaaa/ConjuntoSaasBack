@@ -1,5 +1,6 @@
 'use strict';
 const bcrypt = require('bcryptjs');
+const logger = require('../../config/logger');
 const { appLink } = require('../../core/appLink');
 const { authenticator } = require('otplib');
 const env = require('../../config/env');
@@ -99,11 +100,13 @@ async function forgotPassword(email) {
   if (!user || user.status === 'disabled') return; // misma respuesta siempre: no revela si el correo existe
   const token = randomToken(32);
   await repo.saveToken({ userId: user.id, type: 'password_reset', tokenHash: sha256(token), minutes: 60 });
+  // Si el correo falla se registra y se responde igual: un error aquí revelaría que el correo existe.
   await sendMail({ to: user.email, subject: 'Restablecer contraseña',
     text: `Hola ${user.first_name || user.firstName || ''}:
 
 Recibimos una solicitud para restablecer tu contraseña de Habirah. El enlace vence en 1 hora. Si no fuiste tú, ignora este correo.`,
-    action: { label: 'Restablecer contraseña', url: appLink('/reset-password', { token }) } });
+    action: { label: 'Restablecer contraseña', url: appLink('/reset-password', { token }) } })
+    .catch((err) => logger.error({ err: err.message, userId: user.id }, '[mail] no se pudo enviar el correo de recuperación'));
 }
 
 /** Sirve para restablecer la contraseña y para aceptar una invitación: en ambos casos el correo queda comprobado y la cuenta pendiente se activa. */
